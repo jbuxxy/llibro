@@ -1,0 +1,35 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`docker exec llibro /llibro version`, or the bottom of the side menu (admins)"
+      placeholder: "2026.12.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options: [SQLite, Postgres]
+  - type: input
+    id: stack
+    attributes:
+      label: Indexers and download clients
+      placeholder: "Prowlarr, qBittorrent 5.1"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "`docker logs llibro` around the problem. Remove host names, API keys and anything else private first."
+      render: text

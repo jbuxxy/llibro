@@ -1,0 +1,56 @@
+# Llibro with Docker Compose. Copy this file to docker-compose.yml, change
+# the paths and URL, then `docker compose up -d` and open http://<host>:3040.
+#
+# Only the volumes are required. Everything else in Settings can be changed
+# in the app later; the variables below are starting values or optional.
+
+services:
+  llibro:
+    image: ghcr.io/jbuxxy/llibro:stable # :latest follows every change to main
+    container_name: llibro
+    restart: unless-stopped
+    ports:
+      - "3040:3040"
+    environment:
+      PUID: 1000 # owner of the files Llibro writes
+      PGID: 1000
+      TZ: America/New_York # times shown in the app and logs
+      PUBLIC_URL: https://llibro.example.com # the address people open; used in links and notifications
+
+      # Recommended when Llibro is reachable from the internet: only the owner
+      # of this Plex server can set it up. Find it at http://<plex>:32400/identity
+      # (machineIdentifier).
+      # PLEX_SERVER_ID: 0123456789abcdef0123456789abcdef01234567
+
+      # Small hosts: keep Go's memory use near this (Llibro idles at ~25 MB).
+      # GOMEMLIMIT: 96MiB
+
+      # --- Postgres instead of SQLite (optional) ---------------------------
+      # Without these, Llibro keeps everything in /config/llibro.db.
+      # DB_HOST: postgres
+      # DB_PORT: 5432
+      # DB_USER: llibro
+      # DB_PASS: change-me
+      # DB_NAME: llibro
+      # DB_SSLMODE: disable
+
+      # --- Prefill a new install (optional) --------------------------------
+      # Created once, only when none exist yet; edit them in Settings after.
+      # PROWLARR_URL: http://prowlarr:9696
+      # PROWLARR_API_KEY: your-prowlarr-api-key
+      # QBITTORRENT_URL: http://qbittorrent:8080
+      # QBITTORRENT_USERNAME: admin
+      # QBITTORRENT_PASSWORD: change-me
+      # SABNZBD_URL: http://sabnzbd:8080
+      # SABNZBD_API_KEY: your-sabnzbd-api-key
+      # DOWNLOAD_CATEGORY: llibro
+      # ABS_URL: http://audiobookshelf:80
+      # ABS_API_KEY: your-audiobookshelf-api-key
+    volumes:
+      - ./llibro:/config # database, keys; keep it private and back it up
+      # Your download clients' folder, mounted at the same path inside this
+      # container as inside theirs: Llibro opens finished downloads at the
+      # path the client reports (qBittorrent's /downloads/… must be
+      # /downloads/… here too).
+      - /path/to/downloads:/downloads
+      - /path/to/audiobooks:/media # your audiobook library

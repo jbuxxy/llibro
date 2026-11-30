@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Link-preview card (iMessage, Slack, Discord), 1200x630. To regenerate
+     web/public/og-image.png, from the repo root after `bun install` in web/:
+     google-chrome --headless=new --hide-scrollbars --window-size=1200,630 \
+       --virtual-time-budget=3000 --screenshot=web/public/og-image.png \
+       "file://$PWD/assets/brand/og-card.html"
+-->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Bebas; src: url(../../web/node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2); }
+@font-face { font-family: Jakarta; font-weight: 500; src: url(../../web/node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff2); }
+@font-face { font-family: Jakarta; font-weight: 600; src: url(../../web/node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2); }
+html, body { margin: 0; width: 1200px; height: 630px; background: #16191E; overflow: hidden; }
+.card { position: relative; width: 1200px; height: 630px; display: flex; align-items: center; gap: 64px; padding: 0 96px; box-sizing: border-box; }
+.glow { position: absolute; left: 70px; top: 85px; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(closest-side, rgba(245,158,11,.16), rgba(245,158,11,0)); }
+img { position: relative; width: 360px; height: 360px; flex-shrink: 0; }
+.text { position: relative; display: flex; flex-direction: column; gap: 18px; }
+.mark { font-family: Bebas; font-size: 168px; line-height: .85; letter-spacing: .05em; color: #F3F4F6; }
+.mark span { color: #F59E0B; }
+.tag { text-wrap: balance; font-family: Jakarta; font-weight: 600; font-size: 40px; line-height: 1.25; color: #F3F4F6; max-width: 600px; }
+.sub { text-wrap: balance; font-family: Jakarta; font-weight: 500; font-size: 26px; line-height: 1.4; color: #9CA3AF; max-width: 600px; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #F59E0B; }
+</style></head>
+<body><div class="card">
+  <img src="../../web/public/icon.svg" alt="">
+  <div class="text">
+    <div class="mark"><span>LL</span>IBRO</div>
+    <div class="tag">Request audiobooks for your library</div>
+    <div class="sub">Search Audible, request a book, and get one clean, chaptered copy.</div>
+  </div>
+  <div class="bar"></div>
+</div></body></html>

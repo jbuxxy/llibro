@@ -1,0 +1,48 @@
+[
+ {
+  "title": "Stephen Moss - Fear the Future (The Fear Saga #3)",
+  "size": 593598871,
+  "seeders": 2,
+  "leechers": 1,
+  "protocol": "torrent",
+  "indexer": "The Pirate Bay",
+  "indexerId": 4,
+  "categories": [
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 100102,
+    "subCategories": []
+   }
+  ],
+  "guid": "magnet:?xt=urn:btih:06FFBF1B4E585DEFA32067355AEDFC1FE70F94BC&dn=Stephen%20Moss%20-%20Fear%20the%20Future%20(The%20Fear%20Saga%20%233)&tr=http%3a%2f%2ftracker.opentrackr.org%3a1337%2fannounce&tr=udp%3a%2f%2ftracker.auctor.tv%3a6969%2fannounce&tr=udp%3a%2f%2fopentracker.i2p.rocks%3a6969%2fannounce&tr=https%3a%2f%2fopentracker.i2p.rocks%3a443%2fannounce&tr=udp%3a%2f%2fopen.demonii.com%3a1337%2fannounce&tr=udp%3a%2f%2ftracker.openbittorrent.com%3a6969%2fannounce&tr=http%3a%2f%2ftracker.openbittorrent.com%3a80%2fannounce&tr=udp%3a%2f%2fopen.stealth.si%3a80%2fannounce&tr=udp%3a%2f%2ftracker.torrent.eu.org%3a451%2fannounce&tr=udp%3a%2f%2ftracker.moeking.me%3a6969%2fannounce&tr=udp%3a%2f%2fexplodie.org%3a6969%2fannounce&tr=udp%3a%2f%2fexodus.desync.com%3a6969%2fannounce&tr=udp%3a%2f%2fuploads.gamecoast.net%3a6969%2fannounce&tr=udp%3a%2f%2ftracker1.bt.moack.co.kr%3a80%2fannounce&tr=udp%3a%2f%2ftracker.tiny-vps.com%3a6969%2fannounce&tr=udp%3a%2f%2ftracker.theoks.net%3a6969%2fannounce&tr=udp%3a%2f%2ftracker.skyts.net%3a6969%2fannounce&tr=udp%3a%2f%2ftracker-udp.gbitt.info%3a80%2fannounce&tr=udp%3a%2f%2fopen.tracker.ink%3a6969%2fannounce&tr=udp%3a%2f%2fmovies.zsw.ca%3a6969%2fannounce",
+  "infoHash": "06FFBF1B4E585DEFA32067355AEDFC1FE70F94BC",
+  "publishDate": "2016-02-10T07:12:02Z"
+ },
+ {
+  "title": "Fear the Future: The Fear Saga, Book 3 - Stephen Moss [MP3] [64 Kbps]",
+  "size": 593598873,
+  "seeders": 1,
+  "leechers": 0,
+  "protocol": "torrent",
+  "indexer": "AudioBook Bay - jackett",
+  "indexerId": 5,
+  "categories": [
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 103030,
+    "subCategories": []
+   }
+  ],
+  "guid": "https://audiobookbay.lu/abss/fear-fthe-future-the-fear-saga-book-3-stephen-moss/",
+  "infoHash": "",
+  "publishDate": "2016-02-09T00:00:00Z"
+ }
+]

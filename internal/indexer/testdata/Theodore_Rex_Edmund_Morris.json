@@ -1,0 +1,346 @@
+[
+ {
+  "title": "Theodore Rex by Edmund Morris",
+  "size": 838811063,
+  "seeders": 1,
+  "leechers": 5,
+  "protocol": "torrent",
+  "indexer": "The Pirate Bay",
+  "indexerId": 4,
+  "categories": [
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 100102,
+    "subCategories": []
+   }
+  ],
+  "guid": "magnet:?xt=urn:btih:6E89E650CF98BB324E6349C94E1260D3C61D0C03&dn=Theodore%20Rex%20by%20Edmund%20Morris&tr=http%3a%2f%2ftracker.opentrackr.org%3a1337%2fannounce&tr=udp%3a%2f%2ftracker.auctor.tv%3a6969%2fannounce&tr=udp%3a%2f%2fopentracker.i2p.rocks%3a6969%2fannounce&tr=https%3a%2f%2fopentracker.i2p.rocks%3a443%2fannounce&tr=udp%3a%2f%2fopen.demonii.com%3a1337%2fannounce&tr=udp%3a%2f%2ftracker.openbittorrent.com%3a6969%2fannounce&tr=http%3a%2f%2ftracker.openbittorrent.com%3a80%2fannounce&tr=udp%3a%2f%2fopen.stealth.si%3a80%2fannounce&tr=udp%3a%2f%2ftracker.torrent.eu.org%3a451%2fannounce&tr=udp%3a%2f%2ftracker.moeking.me%3a6969%2fannounce&tr=udp%3a%2f%2fexplodie.org%3a6969%2fannounce&tr=udp%3a%2f%2fexodus.desync.com%3a6969%2fannounce&tr=udp%3a%2f%2fuploads.gamecoast.net%3a6969%2fannounce&tr=udp%3a%2f%2ftracker1.bt.moack.co.kr%3a80%2fannounce&tr=udp%3a%2f%2ftracker.tiny-vps.com%3a6969%2fannounce&tr=udp%3a%2f%2ftracker.theoks.net%3a6969%2fannounce&tr=udp%3a%2f%2ftracker.skyts.net%3a6969%2fannounce&tr=udp%3a%2f%2ftracker-udp.gbitt.info%3a80%2fannounce&tr=udp%3a%2f%2fopen.tracker.ink%3a6969%2fannounce&tr=udp%3a%2f%2fmovies.zsw.ca%3a6969%2fannounce",
+  "infoHash": "6E89E650CF98BB324E6349C94E1260D3C61D0C03",
+  "publishDate": "2016-12-08T19:17:21Z"
+ },
+ {
+  "title": "Theodore Rex - Edmund Morris [MP3] [32 Kbps]",
+  "size": 373030912,
+  "seeders": 1,
+  "leechers": 0,
+  "protocol": "torrent",
+  "indexer": "AudioBook Bay - jackett",
+  "indexerId": 5,
+  "categories": [
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 103030,
+    "subCategories": []
+   }
+  ],
+  "guid": "https://audiobookbay.lu/abss/thbeodore-rex-edmund-morris-3/",
+  "infoHash": "",
+  "publishDate": "2024-09-16T00:00:00Z"
+ },
+ {
+  "title": "Theodore Rex - Edmund Morris [MP3]",
+  "size": 745076162,
+  "seeders": 1,
+  "leechers": 0,
+  "protocol": "torrent",
+  "indexer": "AudioBook Bay - jackett",
+  "indexerId": 5,
+  "categories": [
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 103030,
+    "subCategories": []
+   }
+  ],
+  "guid": "https://audiobookbay.lu/abss/ntheodore-rex-edmund-morris-2/",
+  "infoHash": "",
+  "publishDate": "2014-12-05T00:00:00Z"
+ },
+ {
+  "title": "Theodore Rex - Edmund Morris [MP3]",
+  "size": 711479787,
+  "seeders": 1,
+  "leechers": 0,
+  "protocol": "torrent",
+  "indexer": "AudioBook Bay - jackett",
+  "indexerId": 5,
+  "categories": [
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 103030,
+    "subCategories": []
+   }
+  ],
+  "guid": "https://audiobookbay.lu/abss/theodqore-rex-edmund-morris/",
+  "infoHash": "",
+  "publishDate": "2013-06-29T00:00:00Z"
+ },
+ {
+  "title": "Edmund Morris - 'Roosevelt', Bk 2 - Theodore Rex  (NMR",
+  "size": 846099087,
+  "seeders": null,
+  "leechers": null,
+  "protocol": "usenet",
+  "indexer": "Nzb.life",
+  "indexerId": 1,
+  "categories": [
+   {
+    "id": 3000,
+    "name": "Audio",
+    "subCategories": [
+     {
+      "id": 3010,
+      "name": "Audio/MP3",
+      "subCategories": []
+     },
+     {
+      "id": 3020,
+      "name": "Audio/Video",
+      "subCategories": []
+     },
+     {
+      "id": 3030,
+      "name": "Audio/Audiobook",
+      "subCategories": []
+     },
+     {
+      "id": 3040,
+      "name": "Audio/Lossless",
+      "subCategories": []
+     },
+     {
+      "id": 3050,
+      "name": "Audio/Other",
+      "subCategories": []
+     },
+     {
+      "id": 3060,
+      "name": "Audio/Foreign",
+      "subCategories": []
+     }
+    ]
+   },
+   {
+    "id": 103000,
+    "subCategories": []
+   },
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 103030,
+    "subCategories": []
+   }
+  ],
+  "guid": "https://api.nzb.life/details/96da622b1cb478863d2e17cb06707bff",
+  "infoHash": null,
+  "publishDate": "2015-10-06T21:45:50Z"
+ },
+ {
+  "title": "Edmund Morris-&039;roosevelt&039;, Bk 2-Theodore Rex (Nmr 64 Kbps)",
+  "size": 77276571,
+  "seeders": null,
+  "leechers": null,
+  "protocol": "usenet",
+  "indexer": "Nzb.life",
+  "indexerId": 1,
+  "categories": [
+   {
+    "id": 3000,
+    "name": "Audio",
+    "subCategories": [
+     {
+      "id": 3010,
+      "name": "Audio/MP3",
+      "subCategories": []
+     },
+     {
+      "id": 3020,
+      "name": "Audio/Video",
+      "subCategories": []
+     },
+     {
+      "id": 3030,
+      "name": "Audio/Audiobook",
+      "subCategories": []
+     },
+     {
+      "id": 3040,
+      "name": "Audio/Lossless",
+      "subCategories": []
+     },
+     {
+      "id": 3050,
+      "name": "Audio/Other",
+      "subCategories": []
+     },
+     {
+      "id": 3060,
+      "name": "Audio/Foreign",
+      "subCategories": []
+     }
+    ]
+   },
+   {
+    "id": 103000,
+    "subCategories": []
+   },
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 103030,
+    "subCategories": []
+   }
+  ],
+  "guid": "https://api.nzb.life/details/dd87bc8c1fea16cd545ed377e77fa042",
+  "infoHash": null,
+  "publishDate": "2015-10-06T21:45:50Z"
+ },
+ {
+  "title": "Edmund Morris-'roosevelt', Bk 2-Theodore Rex (Nmr 64 Kbps)",
+  "size": 264207306,
+  "seeders": null,
+  "leechers": null,
+  "protocol": "usenet",
+  "indexer": "Nzb.life",
+  "indexerId": 1,
+  "categories": [
+   {
+    "id": 3000,
+    "name": "Audio",
+    "subCategories": [
+     {
+      "id": 3010,
+      "name": "Audio/MP3",
+      "subCategories": []
+     },
+     {
+      "id": 3020,
+      "name": "Audio/Video",
+      "subCategories": []
+     },
+     {
+      "id": 3030,
+      "name": "Audio/Audiobook",
+      "subCategories": []
+     },
+     {
+      "id": 3040,
+      "name": "Audio/Lossless",
+      "subCategories": []
+     },
+     {
+      "id": 3050,
+      "name": "Audio/Other",
+      "subCategories": []
+     },
+     {
+      "id": 3060,
+      "name": "Audio/Foreign",
+      "subCategories": []
+     }
+    ]
+   },
+   {
+    "id": 103000,
+    "subCategories": []
+   },
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 103030,
+    "subCategories": []
+   }
+  ],
+  "guid": "https://api.nzb.life/details/8ea4fec74b5b1f25e53ba797575e2f2e",
+  "infoHash": null,
+  "publishDate": "2015-10-06T21:09:12Z"
+ },
+ {
+  "title": "Edmund Morris-'roosevelt', Bk 2-Theodore Rex (Nmr 64 Kbps)",
+  "size": 504302503,
+  "seeders": null,
+  "leechers": null,
+  "protocol": "usenet",
+  "indexer": "Nzb.life",
+  "indexerId": 1,
+  "categories": [
+   {
+    "id": 3000,
+    "name": "Audio",
+    "subCategories": [
+     {
+      "id": 3010,
+      "name": "Audio/MP3",
+      "subCategories": []
+     },
+     {
+      "id": 3020,
+      "name": "Audio/Video",
+      "subCategories": []
+     },
+     {
+      "id": 3030,
+      "name": "Audio/Audiobook",
+      "subCategories": []
+     },
+     {
+      "id": 3040,
+      "name": "Audio/Lossless",
+      "subCategories": []
+     },
+     {
+      "id": 3050,
+      "name": "Audio/Other",
+      "subCategories": []
+     },
+     {
+      "id": 3060,
+      "name": "Audio/Foreign",
+      "subCategories": []
+     }
+    ]
+   },
+   {
+    "id": 103000,
+    "subCategories": []
+   },
+   {
+    "id": 3030,
+    "name": "Audio/Audiobook",
+    "subCategories": []
+   },
+   {
+    "id": 103030,
+    "subCategories": []
+   }
+  ],
+  "guid": "https://api.nzb.life/details/b9ff6f2b756eb83b6f5754dc839f982e",
+  "infoHash": null,
+  "publishDate": "2015-10-06T16:27:50Z"
+ }
+]

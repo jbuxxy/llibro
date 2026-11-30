@@ -1,0 +1,540 @@
+/* Latin subsets only, served from llibro itself (no Google Fonts request). */
+@import '@fontsource/bebas-neue/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import 'tailwindcss';
+
+/* llibro brand tokens (style guide §2). Dark-first; this is the only theme. */
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #16191e;
+  --bg-surface: #1e2229;
+  --bg-elevated: #262b34;
+  --border-subtle: #2e3440;
+
+  --accent-primary: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+
+  --status-success: #10b981;
+  --status-warning: #fbbf24;
+  --status-error: #ef4444;
+}
+
+/* The guide's Tailwind theme.extend, as a v4 @theme block. */
+@theme {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-subtle: var(--border-subtle);
+  --color-amber-brand: var(--accent-primary);
+  --color-amber-hover: var(--accent-hover);
+  --color-amber-soft: var(--accent-soft);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-muted);
+  --color-ok: var(--status-success);
+  --color-warn: var(--status-warning);
+  --color-bad: var(--status-error);
+
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  /* No lone last words in headings. (Not text-wrap: pretty on paragraphs:
+     Safari evens out every line with it, so long text stops short of the
+     edge.) */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Shelf / page title: 22px Bebas, uppercase. */
+  .shelf-title {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+  /* Badge / pill: 11px, 600, uppercase. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Controls share three heights: 32px (sm), 40px (default), 48px (lg). */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+    background: var(--accent-primary);
+    color: var(--bg-canvas);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0 1rem;
+    white-space: nowrap;
+    transition: background-color 120ms;
+  }
+  .btn-primary:hover,
+  .btn-primary:active {
+    background: var(--accent-hover);
+  }
+  /* Secondary action next to a primary one: outlined, same size. */
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    height: 2.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0 1rem;
+    white-space: nowrap;
+    transition: border-color 120ms;
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent-primary);
+  }
+  /* A destructive button (Cancel, Delete): a real button, tinted red so
+     it reads as one on touch screens too, where nothing hovers. */
+  .btn-secondary.danger {
+    color: var(--status-error);
+    border-color: color-mix(in srgb, var(--status-error) 35%, transparent);
+  }
+  .btn-secondary.danger:hover {
+    border-color: var(--status-error);
+  }
+  .btn-sm {
+    height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .btn-lg {
+    height: 3rem;
+    padding: 0 1.25rem;
+    font-size: 1rem;
+  }
+  .btn-primary:disabled,
+  .btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* A link-like control for moving around or showing more (More, Back,
+     ← Authors): accent-coloured so it reads as tappable without hover.
+     Anything that changes something is a real button (.btn-secondary). */
+  .btn-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--accent-primary);
+  }
+  .btn-text:hover {
+    color: var(--accent-hover);
+  }
+
+  /* Form field: label above, control, optional hint below. */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+  .field > .label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .field > .hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .input {
+    width: 100%;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+  }
+  textarea.input {
+    height: auto;
+    min-height: 4.5rem;
+    padding: 0.5rem 0.75rem;
+    line-height: 1.4;
+    resize: vertical;
+  }
+  .input-sm {
+    height: 2rem;
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
+  }
+  .input-lg {
+    height: 3rem;
+    font-size: 1rem;
+  }
+  /* Same look on every browser: our own chevron, not the system's. */
+  select.input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239CA3AF'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    background-size: 1.25rem;
+  }
+  /* iOS zooms into inputs under 16px; keep text inputs at 16px on phones. */
+  @media (max-width: 47.99rem) {
+    .input:not(select) {
+      font-size: 1rem;
+    }
+  }
+  .input::placeholder {
+    color: var(--text-muted);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+  }
+
+  /* A setting with a switch: its name and the switch on one line, the
+     explanation under both at full width (not squeezed beside the switch). */
+  .switch-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+  }
+  .switch-note {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  /* On/off switch (a styled checkbox: keyboard and label clicks still work). */
+  .switch {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: background-color 120ms;
+  }
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0.1875rem;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    border-radius: 9999px;
+    background: var(--text-muted);
+    transform: translateY(-50%);
+    transition: transform 120ms, background-color 120ms;
+  }
+  .switch:checked {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+  }
+  .switch:checked::after {
+    background: var(--bg-canvas);
+    transform: translate(1rem, -50%);
+  }
+  .switch:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Two or three mutually exclusive choices (Everyone / Mine, indexer type). */
+  .segmented {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 0.125rem;
+    height: 2.5rem;
+    padding: 0.1875rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .segmented > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.3125rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+  .segmented > button:hover {
+    color: var(--text-primary);
+  }
+  .segmented > button[aria-pressed='true'] {
+    color: var(--accent-primary);
+  }
+  /* The highlight is a sliding thumb (use:thumb in lib/motion.ts); without it,
+     the pressed button carries its own background. */
+  .segmented:not(:has(> .thumb)) > button[aria-pressed='true'] {
+    background: var(--accent-soft);
+  }
+  .segmented > button {
+    position: relative;
+    z-index: 1;
+    transition: color 160ms;
+  }
+
+  /* A toggle chip, as in the Library's filter sheet. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--accent-primary);
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+  }
+
+  /* Page title: one step above the 22px shelf titles. */
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  /* A folder path: wrap at spaces and slashes, never mid-word unless a
+     single word can't fit. */
+  .path {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.5rem;
+  }
+}
+
+/* ── Motion (see lib/motion.ts) ─────────────────────────────────────────── */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes stripe {
+  to {
+    background-position: 24px 0;
+  }
+}
+@keyframes glow {
+  0% {
+    outline: 2px solid var(--status-success);
+    outline-offset: 0;
+  }
+  100% {
+    outline: 2px solid transparent;
+    outline-offset: 10px;
+  }
+}
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+@layer components {
+  /* The sliding highlight inside a group of choices. */
+  .thumb {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .thumb-ready {
+    transition:
+      transform 300ms var(--ease-out),
+      width 300ms var(--ease-out),
+      height 300ms var(--ease-out),
+      opacity 160ms;
+  }
+  .thumb-fill {
+    border-radius: 0.3125rem;
+    background: var(--accent-soft);
+  }
+  .thumb-bar-left {
+    border-radius: 0.5rem;
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent-primary);
+  }
+  .thumb-bar-top::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 28px;
+    height: 3px;
+    margin-left: -14px;
+    border-radius: 0 0 3px 3px;
+    background: var(--accent-primary);
+  }
+
+  /* Loading placeholders: a light sweep instead of a blink. */
+  .skeleton {
+    background: linear-gradient(90deg, var(--bg-elevated) 0%, color-mix(in srgb, var(--bg-elevated) 55%, var(--border-subtle)) 50%, var(--bg-elevated) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  /* Children rise in one after another (set --i on each; capped at 12). */
+  .stagger > * {
+    animation: rise 380ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 12) * 30ms);
+  }
+  /* Only what's on screen cascades: a hundred animated cards at once would
+     stall a phone. The rest are simply there. */
+  .stagger > :nth-child(n + 13),
+  .row.stagger > :nth-child(n + 7) {
+    animation: none;
+  }
+
+  /* A status pill that just changed. */
+  .pop-in {
+    animation: pop 260ms var(--ease-spring) both;
+  }
+
+  /* A download bar's moving stripe: alive between progress updates. */
+  .bar-live {
+    background-image: repeating-linear-gradient(-45deg, transparent 0 6px, rgb(255 255 255 / 0.18) 6px 12px);
+    background-size: 24px 100%;
+    animation: stripe 700ms linear infinite;
+    transition: width 700ms var(--ease-out);
+  }
+
+  /* A book that just came into the library while you watched. */
+  .arrived {
+    animation: glow 1.2s ease-out;
+  }
+
+  /* A drawn check mark (stroke-dasharray 24 on the path). */
+  .check-draw path {
+    stroke-dasharray: 24;
+    animation: check-draw 380ms 80ms var(--ease-out) both;
+  }
+
+  /* Book and author cards: lift on hover (mouse), press in (touch). */
+  .lift {
+    transition:
+      transform 220ms var(--ease-out),
+      border-color 160ms;
+  }
+  .lift:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      transform: translateY(-2px);
+    }
+    .lift:hover [data-cover] img,
+    .lift:hover .zoom {
+      transform: scale(1.04);
+    }
+  }
+  [data-cover] img,
+  .zoom {
+    transition:
+      transform 400ms var(--ease-out),
+      opacity 400ms var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

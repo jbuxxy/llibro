@@ -1,0 +1,1363 @@
+{
+    "product_filters": [],
+    "products": [
+        {
+            "asin": "B08V8B2CGV",
+            "asset_details": [
+                {
+                    "attributes": {},
+                    "name": "audio-discovery"
+                }
+            ],
+            "authors": [
+                {
+                    "asin": "B002BLP1QY",
+                    "name": "Matt Dinniman"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_64_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_64"
+                },
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "LC_128_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_128"
+                },
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "MultiPartBook",
+            "content_type": "Product",
+            "editorial_reviews": [
+                ""
+            ],
+            "format_type": "unabridged",
+            "has_children": true,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2021-01-28",
+            "language": "english",
+            "merchandising_summary": "<p>A man. His ex-girlfriend's cat. A sadistic game show unlike anything in the universe: a dungeon crawl where survival depends on killing your prey in the most entertaining way possible....</p>",
+            "narrators": [
+                {
+                    "name": "Jeff Hays"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/91rHMsCu0SL._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/51HIZdnqASL._SL500_.jpg"
+            },
+            "publication_datetime": "2021-01-28T02:16:00Z",
+            "publication_name": "Dungeon Crawler Carl",
+            "publisher_name": "Audible Studios",
+            "publisher_summary": "<p><b>The apocalypse will be televised!</b></p> <p>A man. His ex-girlfriend's cat. A sadistic game show unlike anything in the universe: a dungeon crawl where survival depends on killing your prey in the most entertaining way possible. </p> <p>In a flash, every human-erected construction on Earth - from Buckingham Palace to the tiniest of sheds - collapses in a heap, sinking into the ground.</p> <p>The buildings and all the people inside have all been atomized and transformed into the dungeon: an 18-level labyrinth filled with traps, monsters, and loot. A dungeon so enormous, it circles the entire globe.</p> <p>Only a few dare venture inside. But once you're in, you can't get out. And what's worse, each level has a time limit. You have but days to find a staircase to the next level down, or it's game over. In this game, it's not about your strength or your dexterity. It's about your followers, your views. Your clout. It's about building an audience and killing those goblins with style. </p> <p>You can't just survive here. You gotta survive big.</p> <p>You gotta fight with vigor, with excitement. You gotta make them stand up and cheer. And if you do have that \"it\" factor, you may just find yourself with a following. That's the only way to truly survive in this game - with the help of the loot boxes dropped upon you by the generous benefactors watching from across the galaxy.</p> <p>They call it <i>Dungeon Crawler World</i>. But for Carl, it's anything but a game.</p>",
+            "rating": {
+                "num_reviews": 11771,
+                "overall_distribution": {
+                    "average_rating": 4.837618167697705,
+                    "display_average_rating": "4.8",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 66553,
+                    "num_four_star_ratings": 5846,
+                    "num_one_star_ratings": 605,
+                    "num_ratings": 74682,
+                    "num_three_star_ratings": 1173,
+                    "num_two_star_ratings": 505
+                },
+                "performance_distribution": {
+                    "average_rating": 4.920174075225365,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 60983,
+                    "num_four_star_ratings": 2374,
+                    "num_one_star_ratings": 306,
+                    "num_ratings": 64340,
+                    "num_three_star_ratings": 493,
+                    "num_two_star_ratings": 184
+                },
+                "story_distribution": {
+                    "average_rating": 4.7998755832037325,
+                    "display_average_rating": "4.8",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 55690,
+                    "num_four_star_ratings": 6148,
+                    "num_one_star_ratings": 654,
+                    "num_ratings": 64300,
+                    "num_three_star_ratings": 1320,
+                    "num_two_star_ratings": 488
+                }
+            },
+            "release_date": "2021-01-28",
+            "runtime_length_min": 811,
+            "series": [
+                {
+                    "asin": "B0937JMKYV",
+                    "sequence": "1",
+                    "title": "Dungeon Crawler Carl",
+                    "url": "/pd/Dungeon-Crawler-Carl-Audiobook/B0937JMKYV"
+                }
+            ],
+            "sku": "BK_ACX0_234484",
+            "sku_lite": "BK_ACX0_234484",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/51HIZdnqASL._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C51HIZdnqASL.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/51HIZdnqASL._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/51HIZdnqASL._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C51HIZdnqASL.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBDungeon%20Crawler%20Carl,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBMatt%20Dinniman,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C51HIZdnqASL.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZADungeon%20Crawler...,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Matt%20Dinniman,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/51HIZdnqASL._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C51HIZdnqASL.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "subtitle": "Dungeon Crawler Carl, Book 1",
+            "thesaurus_subject_keywords": [
+                "AI_edition_override",
+                "literature-and-fiction"
+            ],
+            "title": "Dungeon Crawler Carl"
+        },
+        {
+            "asin": "B094XCNV6G",
+            "asset_details": [
+                {
+                    "attributes": {},
+                    "name": "audio-discovery"
+                }
+            ],
+            "authors": [
+                {
+                    "asin": "B002BLP1QY",
+                    "name": "Matt Dinniman"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "LC_128_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_128"
+                },
+                {
+                    "enhanced_codec": "LC_64_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_64"
+                },
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "MultiPartBook",
+            "content_type": "Product",
+            "editorial_reviews": [
+                ""
+            ],
+            "format_type": "unabridged",
+            "has_children": true,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2021-05-14",
+            "language": "english",
+            "merchandising_summary": "<p>The top 10 list is populated. The sponsorship program is open. The difficulty is ramping up. The first three floors were nothing compared to what Carl and Donut now face....</p>",
+            "narrators": [
+                {
+                    "name": "Jeff Hays"
+                },
+                {
+                    "name": "The Critical Drinker"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/91YA1KTazsL._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/518nfG1FaYL._SL500_.jpg"
+            },
+            "publication_datetime": "2021-05-14T04:36:00Z",
+            "publication_name": "Dungeon Crawler Carl",
+            "publisher_name": "Audible Studios",
+            "publisher_summary": "<p>Welcome to the Gun Show!</p> <p>The top 10 list is populated. The sponsorship program is open. The difficulty is ramping up. The first three floors were nothing compared to what Carl and Donut now face. </p> <p>The Iron Tangle. An impossibly complicated subway system built out of the world's subterranean railway systems, all combined and then tied together into a knot. Up is down. Down is up. Close is far. The cars are filled with monsters, the railway stations are less than safe, and the exit is always just a few stops away.</p> <p>But there is hope. For the first time, the crawlers are all working together. The loot is better than ever. And the secret to unraveling it all may be hidden in the pages of a seemingly useless book. </p> <p>Welcome, crawlers. Welcome to the fourth floor of the dungeon. </p>",
+            "rating": {
+                "num_reviews": 3149,
+                "overall_distribution": {
+                    "average_rating": 4.885400083274144,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 36916,
+                    "num_four_star_ratings": 3283,
+                    "num_one_star_ratings": 34,
+                    "num_ratings": 40829,
+                    "num_three_star_ratings": 528,
+                    "num_two_star_ratings": 68
+                },
+                "performance_distribution": {
+                    "average_rating": 4.961969357475928,
+                    "display_average_rating": "5.0",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 32040,
+                    "num_four_star_ratings": 817,
+                    "num_one_star_ratings": 37,
+                    "num_ratings": 33026,
+                    "num_three_star_ratings": 105,
+                    "num_two_star_ratings": 27
+                },
+                "story_distribution": {
+                    "average_rating": 4.849198411976847,
+                    "display_average_rating": "4.8",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 28982,
+                    "num_four_star_ratings": 3236,
+                    "num_one_star_ratings": 42,
+                    "num_ratings": 32997,
+                    "num_three_star_ratings": 639,
+                    "num_two_star_ratings": 98
+                }
+            },
+            "release_date": "2021-05-14",
+            "runtime_length_min": 1014,
+            "series": [
+                {
+                    "asin": "B0937JMKYV",
+                    "sequence": "3",
+                    "title": "Dungeon Crawler Carl",
+                    "url": "/pd/Dungeon-Crawler-Carl-Audiobook/B0937JMKYV"
+                }
+            ],
+            "sku": "BK_ACX0_257961",
+            "sku_lite": "BK_ACX0_257961",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/518nfG1FaYL._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C518nfG1FaYL.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/518nfG1FaYL._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/518nfG1FaYL._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C518nfG1FaYL.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBThe%20Dungeon%20Anarchist%27s...,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBMatt%20Dinniman,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C518nfG1FaYL.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZAThe%20Dungeon%20Ana...,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Matt%20Dinniman,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/518nfG1FaYL._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C518nfG1FaYL.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "subtitle": "Dungeon Crawler Carl, Book 3",
+            "thesaurus_subject_keywords": [
+                "AI_edition_override",
+                "literature-and-fiction"
+            ],
+            "title": "The Dungeon Anarchist's Cookbook"
+        },
+        {
+            "asin": "B0934GTSGT",
+            "asset_details": [
+                {
+                    "attributes": {},
+                    "name": "audio-discovery"
+                }
+            ],
+            "authors": [
+                {
+                    "asin": "B002BLP1QY",
+                    "name": "Matt Dinniman"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "LC_128_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_128"
+                },
+                {
+                    "enhanced_codec": "LC_64_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_64"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "SinglePartBook",
+            "content_type": "Product",
+            "editorial_reviews": [
+                ""
+            ],
+            "format_type": "unabridged",
+            "has_children": false,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2021-04-22",
+            "language": "english",
+            "merchandising_summary": "<p>The ratings and views are off the chart. The fans just can't get enough. The dungeon gets more dangerous each day. But in a grinder designed to chew up and spit out crawlers by the millions, Carl and Princess Donut need to work harder than ever just to survive.,,,</p>",
+            "narrators": [
+                {
+                    "name": "Jeff Hays"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/91kJq-ROg2L._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/51e1PKKdv8L._SL500_.jpg"
+            },
+            "publication_datetime": "2021-04-22T21:24:00Z",
+            "publication_name": "Dungeon Crawler Carl",
+            "publisher_name": "Audible Studios",
+            "publisher_summary": "<p><b>\"The training levels have concluded. Now the games may truly begin.\"</b></p> <p>The ratings and views are off the chart. The fans just can't get enough. The dungeon gets more dangerous each day. But in a grinder designed to chew up and spit out crawlers by the millions, Carl and Princess Donut need to work harder than ever just to survive. </p> <p>They call it the Over City. A sprawling, once-thriving metropolis devastated by a mysterious calamity. But these streets are far from abandoned. An undead circus trawls the ruins. Murdered prostitutes rain from the sky. An ancient spell is finally ready to reveal its dark purpose. </p> <p>Carl still has no pants. <br /> <br /> They call it <i>Dungeon Crawler World</i>. For Carl and Donut, it's anything but a game. </p>",
+            "rating": {
+                "num_reviews": 2816,
+                "overall_distribution": {
+                    "average_rating": 4.8875099704405764,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 38558,
+                    "num_four_star_ratings": 3488,
+                    "num_one_star_ratings": 37,
+                    "num_ratings": 42626,
+                    "num_three_star_ratings": 470,
+                    "num_two_star_ratings": 73
+                },
+                "performance_distribution": {
+                    "average_rating": 4.958708530805687,
+                    "display_average_rating": "5.0",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 32596,
+                    "num_four_star_ratings": 1011,
+                    "num_one_star_ratings": 26,
+                    "num_ratings": 33760,
+                    "num_three_star_ratings": 102,
+                    "num_two_star_ratings": 25
+                },
+                "story_distribution": {
+                    "average_rating": 4.8551231512492965,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 29701,
+                    "num_four_star_ratings": 3387,
+                    "num_one_star_ratings": 59,
+                    "num_ratings": 33739,
+                    "num_three_star_ratings": 511,
+                    "num_two_star_ratings": 81
+                }
+            },
+            "release_date": "2021-04-22",
+            "runtime_length_min": 688,
+            "series": [
+                {
+                    "asin": "B0937JMKYV",
+                    "sequence": "2",
+                    "title": "Dungeon Crawler Carl",
+                    "url": "/pd/Dungeon-Crawler-Carl-Audiobook/B0937JMKYV"
+                }
+            ],
+            "sku": "BK_ACX0_251720",
+            "sku_lite": "BK_ACX0_251720",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/51e1PKKdv8L._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C51e1PKKdv8L.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/51e1PKKdv8L._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/51e1PKKdv8L._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C51e1PKKdv8L.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBCarl%27s%20Doomsday%20Scenario,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBMatt%20Dinniman,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C51e1PKKdv8L.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZACarl%27s%20Doomsday...,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Matt%20Dinniman,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/51e1PKKdv8L._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C51e1PKKdv8L.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "subtitle": "Dungeon Crawler Carl, Book 2",
+            "thesaurus_subject_keywords": [
+                "AI_edition_override",
+                "literature-and-fiction"
+            ],
+            "title": "Carl's Doomsday Scenario"
+        },
+        {
+            "asin": "B0GL147D7S",
+            "asset_details": [],
+            "authors": [
+                {
+                    "asin": "B0DS2XX6QN",
+                    "name": "Maurice Africh"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "LC_64_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_64"
+                },
+                {
+                    "enhanced_codec": "LC_128_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_128"
+                },
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "MultiPartBook",
+            "content_type": "Product",
+            "editorial_reviews": [
+                "\u201cThe most fun I've had reading this year.\u201d (- Smitty (&#64;Smitty1423))",
+                "\u201cAn absolutely great read that cannot be missed.\u201d (- <i>Collider</i>)",
+                "\"A pedal-to-the-metal adventure that blends SF and fantasy elements in a story about a disgraced military brat who eventually becomes the captain of one of the most successful crews of pirates for hire in the universe.\""
+            ],
+            "format_type": "unabridged",
+            "has_children": true,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2026-11-03",
+            "language": "english",
+            "merchandising_summary": "With a wit to rival Matt Dinniman\u2019s Dungeon Crawler Carl, action on par with Pierce Brown\u2019s Red Rising, and the scope of Tamsyn Muir\u2019s Gideon the Ninth, this is a rollicking, \u201cmust-read\u201d (Nicholas Eames, author of Kings of the Wyld) sci-fi fantasy epic about a ragtag crew of rogues on...",
+            "narrators": [
+                {
+                    "name": "Gary Furlong"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/91fm6d2CO0L._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/51oeQE4yWwL._SL500_.jpg"
+            },
+            "publication_datetime": "2026-11-03T08:00:00Z",
+            "publication_name": "Sky Pirates of Imperia",
+            "publisher_name": "Simon Maverick",
+            "publisher_summary": "<b>With a wit to rival Matt Dinniman\u2019s <i>Dungeon Crawler Carl</i>, action on par with Pierce Brown\u2019s <i>Red Rising</i>, and the scope of Tamsyn Muir\u2019s <i>Gideon the Ninth</i>,thisis a rollicking, \u201cmust-read\u201d (Nicholas Eames, author of <i>Kings of the Wyld</i>) sci-fi fantasy epic about a ragtag crew of rogues on the hunt for mythic treasure. They did not, however, sign up to save the world.</b><br /><br /><b>One crew of sky pirates. Seven mythological stones. A race to find them all.</b><br /> <br /> Captain Grey and his crew of sky pirates have a reputation for doing the impossible. From breaking into high-security military research facilities to conning the iCity elite, there isn\u2019t a lock they can\u2019t pick, a safe they can\u2019t break, or a hidden treasure they can\u2019t find. Until now.<br /> <br /> Returning from a harrowing heist involving a neon battery and a trash chute, Grey and his crew are approached by Dalia, the immortal daughter of the infamous ArchGovernor\u2014and she has an offer.<br /> <br /> The job? Locate and steal the Stones of Indigo\u2014seven fabled rocks invested with godlike power. The search for the first stone is a bona fide treasure hunt, guided by an ancient map to a deadly, uncharted island that\u2019s protected by a mysterious guardian. The score? One million credits per crew member, per stone. The catch? Well, that\u2019s where things get a little complicated.<br /> <br /> The stones don\u2019t exist. They\u2019re a myth. A bedtime story told to little pirates to make them believe that power and wealth are attainable if you just work hard enough.<br /> <br /> And to make matters infinitely worse, Grey\u2019s never trusted immortals, and Dalia\u2019s definitely hiding something\u2014something bad. And if they don\u2019t figure out what it is, it might cost them their lives in this \u201cwickedly wild and uniquely imaginative adventure\u201d (<i>Grimdark Magazine</i>).",
+            "rating": {
+                "num_reviews": 16,
+                "overall_distribution": {
+                    "average_rating": 4.7,
+                    "display_average_rating": "4.7",
+                    "display_stars": 4.5,
+                    "num_five_star_ratings": 48,
+                    "num_four_star_ratings": 8,
+                    "num_one_star_ratings": 0,
+                    "num_ratings": 60,
+                    "num_three_star_ratings": 2,
+                    "num_two_star_ratings": 2
+                },
+                "performance_distribution": {
+                    "average_rating": 4.741379310344827,
+                    "display_average_rating": "4.7",
+                    "display_stars": 4.5,
+                    "num_five_star_ratings": 48,
+                    "num_four_star_ratings": 8,
+                    "num_one_star_ratings": 1,
+                    "num_ratings": 58,
+                    "num_three_star_ratings": 0,
+                    "num_two_star_ratings": 1
+                },
+                "story_distribution": {
+                    "average_rating": 4.672413793103448,
+                    "display_average_rating": "4.7",
+                    "display_stars": 4.5,
+                    "num_five_star_ratings": 44,
+                    "num_four_star_ratings": 10,
+                    "num_one_star_ratings": 0,
+                    "num_ratings": 58,
+                    "num_three_star_ratings": 3,
+                    "num_two_star_ratings": 1
+                }
+            },
+            "release_date": "2026-11-03",
+            "runtime_length_min": 1136,
+            "series": [
+                {
+                    "asin": "B0GL7R5FNK",
+                    "sequence": "1",
+                    "title": "Sky Pirates of Imperia",
+                    "url": "/pd/Sky-Pirates-of-Imperia-Audiobook/B0GL7R5FNK"
+                }
+            ],
+            "sku": "BK_SANS_015095",
+            "sku_lite": "BK_SANS_015095",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/51oeQE4yWwL._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C51oeQE4yWwL.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/51oeQE4yWwL._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/51oeQE4yWwL._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C51oeQE4yWwL.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBCello%27s%20Gate,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBMaurice%20Africh,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C51oeQE4yWwL.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZACello%27s%20Gate,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Maurice%20Africh,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/51oeQE4yWwL._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C51oeQE4yWwL.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "title": "Cello's Gate"
+        },
+        {
+            "asin": "B0HPQGYKH9",
+            "asset_details": [],
+            "authors": [
+                {
+                    "asin": "B002BLP1QY",
+                    "name": "Matt Dinniman"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "MultiPartBook",
+            "content_type": "Product",
+            "format_type": "unabridged",
+            "has_children": true,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2026-11-03",
+            "language": "spanish",
+            "merchandising_summary": "<p><b>Atenci\u00f3n. Atenci\u00f3n. Las puertas est\u00e1n abiertas. Los cazadores est\u00e1n sueltos. Corre, corre, corre. </b>Una densa selva plagada de peligros. Dinosaurios salvajes sedientos de sangre. Una princesa exiliada decidida a vengarse.</p>",
+            "narrators": [
+                {
+                    "name": "Paris Roa"
+                },
+                {
+                    "name": "Cristina Tenorio"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/81bCmVjpLiL._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/515YeoLJlAL._SL500_.jpg"
+            },
+            "publication_datetime": "2026-11-03T00:00:00Z",
+            "publication_name": "Dungeon Crawler Carl (Spanish Edition)",
+            "publisher_name": "Audible Studios",
+            "publisher_summary": "<p><b>Atenci\u00f3n. Atenci\u00f3n. Las puertas est\u00e1n abiertas. Los cazadores est\u00e1n sueltos. <br /> Corre, corre, corre.</b></p> <p>Una densa selva plagada de peligros. Dinosaurios salvajes sedientos de sangre. Una princesa exiliada decidida a vengarse. Y una misteriosa celebraci\u00f3n de fin de piso para los mejores rastreadores, conocida como \u201cEl baile de m\u00e1scaras del carnicero\u201d. </p> <p>El sexto piso. El Coto de Caza.</p> <p>Mientras los rastreadores restantes luchan por sus vidas, una nueva y terrible amenaza los acecha. Afuera, por fin se permite la entrada de turistas al juego. Ya est\u00e1n aqu\u00ed, listos para cazar. Entre ellos est\u00e1 Vrah, una c\u00e9lebre cazadora veterana, decidida a conseguir el trofeo m\u00e1s importante de su carrera.</p> <p>Pero sus presas est\u00e1n lejos de ser inofensivas y esta temporada han decidido contraatacar.</p> <p>Carl y la princesa Donut regresan en el quinto audiolibro de la aclamada serie LitRPG.</p> <p><b>Please Note: This audiobook is in Spanish.</b></p>",
+            "rating": {
+                "num_reviews": 6,
+                "overall_distribution": {
+                    "average_rating": 4.8,
+                    "display_average_rating": "4.8",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 8,
+                    "num_four_star_ratings": 2,
+                    "num_one_star_ratings": 0,
+                    "num_ratings": 10,
+                    "num_three_star_ratings": 0,
+                    "num_two_star_ratings": 0
+                },
+                "performance_distribution": {
+                    "average_rating": 5.0,
+                    "display_average_rating": "5.0",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 10,
+                    "num_four_star_ratings": 0,
+                    "num_one_star_ratings": 0,
+                    "num_ratings": 10,
+                    "num_three_star_ratings": 0,
+                    "num_two_star_ratings": 0
+                },
+                "story_distribution": {
+                    "average_rating": 4.8,
+                    "display_average_rating": "4.8",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 8,
+                    "num_four_star_ratings": 2,
+                    "num_one_star_ratings": 0,
+                    "num_ratings": 10,
+                    "num_three_star_ratings": 0,
+                    "num_two_star_ratings": 0
+                }
+            },
+            "release_date": "2026-11-03",
+            "runtime_length_min": 1635,
+            "series": [
+                {
+                    "asin": "B0FG88VDL6",
+                    "sequence": "5",
+                    "title": "Dungeon Crawler Carl (Spanish Edition)",
+                    "url": "/pd/Dungeon-Crawler-Carl-Spanish-Edition-Audiobook/B0FG88VDL6"
+                }
+            ],
+            "sku": "BK_ADBL_063276",
+            "sku_lite": "BK_ADBL_063276",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/515YeoLJlAL._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C515YeoLJlAL.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/515YeoLJlAL._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/515YeoLJlAL._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C515YeoLJlAL.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBEl%20baile%20de%20m%C3%A1scaras%20de...,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBMatt%20Dinniman,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C515YeoLJlAL.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZAEl%20baile%20de%20m%C3%A1s...,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Matt%20Dinniman,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/515YeoLJlAL._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C515YeoLJlAL.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "subtitle": "Dungeon Crawler Carl, Libro 5",
+            "thesaurus_subject_keywords": [
+                "literature-and-fiction"
+            ],
+            "title": "El baile de m\u00e1scaras del carnicero",
+            "voice_description": "Latin American Spanish"
+        },
+        {
+            "asin": "B09ZJ82C7Y",
+            "asset_details": [
+                {
+                    "attributes": {},
+                    "name": "audio-discovery"
+                }
+            ],
+            "authors": [
+                {
+                    "asin": "B002BLP1QY",
+                    "name": "Matt Dinniman"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "LC_128_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_128"
+                },
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "LC_64_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_64"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "MultiPartBook",
+            "content_type": "Product",
+            "editorial_reviews": [
+                ""
+            ],
+            "format_type": "unabridged",
+            "has_children": true,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2022-05-26",
+            "language": "english",
+            "merchandising_summary": "<p>Attention. Attention. The gates are down. The hunters are loose. Run, run, run....</p>",
+            "narrators": [
+                {
+                    "name": "Jeff Hays"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/91w6ZyyMZvL._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/51kOQeaXbAL._SL500_.jpg"
+            },
+            "publication_datetime": "2022-05-26T07:00:00Z",
+            "publication_name": "Dungeon Crawler Carl",
+            "publisher_name": "Audible Studios",
+            "publisher_summary": "<p><b>Attention. Attention. The gates are down. The hunters are loose.</b></p> <p><b>Run, run, run. </b></p> <p>A lush jungle teeming with danger. Savage dinosaurs seeking blood. A fallen princess intent on vengeance. A mysterious, end-of-floor celebration for the top crawlers, dubbed \u201cThe Butcher\u2019s Masquerade\u201d. </p> <p>The sixth floor. The Hunting Grounds.</p> <p>As the remaining crawlers battle for their lives, a new, terrible threat looms. Outside, tourists are finally allowed to enter the game, and they are here and ready to hunt. Among them is Vrah, a famed and veteran hunter, intent on collecting the biggest trophy of her career.</p> <p>But their prey is far from harmless, and this season they are fighting back.</p> <p>Dungeon Crawler Carl and Princess Donut return in book five of the acclaimed LitRPG series.</p>",
+            "rating": {
+                "num_reviews": 3041,
+                "overall_distribution": {
+                    "average_rating": 4.937622857775686,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 34176,
+                    "num_four_star_ratings": 1708,
+                    "num_one_star_ratings": 20,
+                    "num_ratings": 36119,
+                    "num_three_star_ratings": 180,
+                    "num_two_star_ratings": 35
+                },
+                "performance_distribution": {
+                    "average_rating": 4.977866934135741,
+                    "display_average_rating": "5.0",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 29366,
+                    "num_four_star_ratings": 477,
+                    "num_one_star_ratings": 18,
+                    "num_ratings": 29910,
+                    "num_three_star_ratings": 34,
+                    "num_two_star_ratings": 15
+                },
+                "story_distribution": {
+                    "average_rating": 4.914697811391473,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 27743,
+                    "num_four_star_ratings": 1836,
+                    "num_one_star_ratings": 30,
+                    "num_ratings": 29882,
+                    "num_three_star_ratings": 226,
+                    "num_two_star_ratings": 47
+                }
+            },
+            "release_date": "2022-05-26",
+            "runtime_length_min": 1413,
+            "series": [
+                {
+                    "asin": "B0937JMKYV",
+                    "sequence": "5",
+                    "title": "Dungeon Crawler Carl",
+                    "url": "/pd/Dungeon-Crawler-Carl-Audiobook/B0937JMKYV"
+                }
+            ],
+            "sku": "BK_ACX0_308149",
+            "sku_lite": "BK_ACX0_308149",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/51kOQeaXbAL._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C51kOQeaXbAL.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/51kOQeaXbAL._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/51kOQeaXbAL._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C51kOQeaXbAL.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBThe%20Butcher%27s%20Masquerade,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBMatt%20Dinniman,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C51kOQeaXbAL.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZAThe%20Butcher%27s%20M...,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Matt%20Dinniman,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/51kOQeaXbAL._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C51kOQeaXbAL.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "subtitle": "Dungeon Crawler Carl, Book 5",
+            "thesaurus_subject_keywords": [
+                "AI_edition_override",
+                "literature-and-fiction"
+            ],
+            "title": "The Butcher's Masquerade"
+        },
+        {
+            "asin": "B09GCYRZRQ",
+            "asset_details": [
+                {
+                    "attributes": {},
+                    "name": "audio-discovery"
+                }
+            ],
+            "authors": [
+                {
+                    "asin": "B002BLP1QY",
+                    "name": "Matt Dinniman"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "LC_128_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_128"
+                },
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "LC_64_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_64"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "MultiPartBook",
+            "content_type": "Product",
+            "editorial_reviews": [
+                ""
+            ],
+            "format_type": "unabridged",
+            "has_children": true,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2021-09-16",
+            "language": "english",
+            "merchandising_summary": "<p>A floating fortress occupied by warrior gnomes. A castle made of sand. A derelict submarine guarded by malfunctioning machines. A haunted crypt surrounded by lethal traps....</p>",
+            "narrators": [
+                {
+                    "name": "Jeff Hays"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/91baZpNT+kL._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/51rmyTTWPsL._SL500_.jpg"
+            },
+            "publication_datetime": "2021-09-16T15:04:00Z",
+            "publication_name": "Dungeon Crawler Carl",
+            "publisher_name": "Audible Studios",
+            "publisher_summary": "<p><b>New achievement! Total, utter failure.</b></p> <p><b>You failed a quest less than five minutes after you received it. Now </b><b><i>that\u2019s</i></b><b> talent.</b></p> <p>A floating fortress occupied by warrior gnomes. A castle made of sand. A derelict submarine guarded by malfunctioning machines. A haunted crypt surrounded by lethal traps. </p> <p>It was supposed to be easy. One bubble. Four castles. Fifteen days. Capture each one, and the stairwell is unlocked.</p> <p>Here's the thing. It's never easy. Carl and his team can't go it alone. Not this time. They must rely on the help of the low-level, I-can't-believe-these-idiots-are-still-alive crawlers trapped in the bubble with them. But can they be trusted? </p> <p>Welcome, Crawler. Welcome to the fifth floor of the dungeon.</p>",
+            "rating": {
+                "num_reviews": 1876,
+                "overall_distribution": {
+                    "average_rating": 4.903208556149733,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 30871,
+                    "num_four_star_ratings": 2421,
+                    "num_one_star_ratings": 25,
+                    "num_ratings": 33660,
+                    "num_three_star_ratings": 292,
+                    "num_two_star_ratings": 51
+                },
+                "performance_distribution": {
+                    "average_rating": 4.968122385922604,
+                    "display_average_rating": "5.0",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 25854,
+                    "num_four_star_ratings": 586,
+                    "num_one_star_ratings": 22,
+                    "num_ratings": 26539,
+                    "num_three_star_ratings": 59,
+                    "num_two_star_ratings": 18
+                },
+                "story_distribution": {
+                    "average_rating": 4.879030129341227,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 23826,
+                    "num_four_star_ratings": 2296,
+                    "num_one_star_ratings": 33,
+                    "num_ratings": 26519,
+                    "num_three_star_ratings": 312,
+                    "num_two_star_ratings": 52
+                }
+            },
+            "release_date": "2021-09-16",
+            "runtime_length_min": 1083,
+            "series": [
+                {
+                    "asin": "B0937JMKYV",
+                    "sequence": "4",
+                    "title": "Dungeon Crawler Carl",
+                    "url": "/pd/Dungeon-Crawler-Carl-Audiobook/B0937JMKYV"
+                }
+            ],
+            "sku": "BK_ACX0_274157",
+            "sku_lite": "BK_ACX0_274157",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/51rmyTTWPsL._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C51rmyTTWPsL.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/51rmyTTWPsL._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/51rmyTTWPsL._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C51rmyTTWPsL.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBThe%20Gate%20of%20the%20Feral%20Gods,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBMatt%20Dinniman,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C51rmyTTWPsL.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZAThe%20Gate%20of%20the...,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Matt%20Dinniman,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/51rmyTTWPsL._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C51rmyTTWPsL.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "subtitle": "Dungeon Crawler Carl, Book 4",
+            "thesaurus_subject_keywords": [
+                "AI_edition_override",
+                "literature-and-fiction"
+            ],
+            "title": "The Gate of the Feral Gods"
+        },
+        {
+            "asin": "B0CDXWSS5D",
+            "asset_details": [
+                {
+                    "attributes": {},
+                    "name": "audio-discovery"
+                }
+            ],
+            "authors": [
+                {
+                    "asin": "B002BLP1QY",
+                    "name": "Matt Dinniman"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "MultiPartBook",
+            "content_type": "Product",
+            "editorial_reviews": [
+                ""
+            ],
+            "format_type": "unabridged",
+            "has_children": true,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2023-09-01",
+            "language": "english",
+            "merchandising_summary": "<p>A pantheon of forgotten gods. An old grudge between a talk show host, an heiress, and the man they shattered along the way. A rapidly deteriorating AI system. An inconvenient tiara upon the head of a friend....</p>",
+            "narrators": [
+                {
+                    "name": "Jeff Hays"
+                },
+                {
+                    "name": "Patrick Warburton"
+                },
+                {
+                    "name": "Travis Baldree"
+                },
+                {
+                    "name": "Annie Ellicott"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/91DVU5u2O1L._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/51qfZAq2J4L._SL500_.jpg"
+            },
+            "publication_datetime": "2023-09-01T07:00:00Z",
+            "publication_name": "Dungeon Crawler Carl",
+            "publisher_name": "Audible Studios",
+            "publisher_summary": "<p>A pantheon of forgotten gods. An old grudge between a talk show host, an heiress, and the man they shattered along the way. A rapidly deteriorating AI system. An inconvenient tiara upon the head of a friend.</p> <p>It is bedlam on the eighth floor.</p> <p>;As management reels from the unexpected conclusion of the seventh level, the surviving crawlers stumble onto the eighth and find themselves scattered. It\u2019s a map based on Earth\u2019s final days before the collapse, where ethereal, intangible ghosts of humanity go about their lives, oblivious of the impending doom. Living amongst these ghosts are monsters based in Earth lore. \u201cLegendary\u201d creatures tied to the geographical location they inhabit.</p> <p>Each team of crawlers is given a task: find and capture six of these beasts. The captured monsters will be turned into cards. Cards that can be summoned into battle again and again. The stronger, the deadlier, the better.</p> <p>At the end of the floor, the bad guys will also have decks, and they will have some of the most powerful cards available. So it\u2019s crucial to assemble the toughest squad possible.</p> <p>But like always, there is a catch. There\u2019s always a catch.</p> <p>As Carl and Donut know all too well, just because someone is captured, it doesn\u2019t mean they have been tamed.</p> <p>Her name is Shi Maria. She\u2019s easily the most powerful monster in their area. If they want to survive, they must capture her. But she is no ordinary beast. She\u2019s intelligent. She was once married to a god, a god who is now missing. Her special attack is known to drive one insane. They call her the Bedlam Bride.</p> <p>\u201cBeware, beware. Beware the eye of the Bedlam Bride.\u201d</p>",
+            "rating": {
+                "num_reviews": 2488,
+                "overall_distribution": {
+                    "average_rating": 4.908208296557811,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 24200,
+                    "num_four_star_ratings": 1509,
+                    "num_one_star_ratings": 60,
+                    "num_ratings": 26059,
+                    "num_three_star_ratings": 227,
+                    "num_two_star_ratings": 63
+                },
+                "performance_distribution": {
+                    "average_rating": 4.968157116979693,
+                    "display_average_rating": "5.0",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 20512,
+                    "num_four_star_ratings": 358,
+                    "num_one_star_ratings": 35,
+                    "num_ratings": 20978,
+                    "num_three_star_ratings": 49,
+                    "num_two_star_ratings": 24
+                },
+                "story_distribution": {
+                    "average_rating": 4.885059115179253,
+                    "display_average_rating": "4.9",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 19195,
+                    "num_four_star_ratings": 1381,
+                    "num_one_star_ratings": 74,
+                    "num_ratings": 20976,
+                    "num_three_star_ratings": 244,
+                    "num_two_star_ratings": 82
+                }
+            },
+            "release_date": "2023-09-01",
+            "runtime_length_min": 1606,
+            "series": [
+                {
+                    "asin": "B0937JMKYV",
+                    "sequence": "6",
+                    "title": "Dungeon Crawler Carl",
+                    "url": "/pd/Dungeon-Crawler-Carl-Audiobook/B0937JMKYV"
+                }
+            ],
+            "sku": "BK_ACX0_363019",
+            "sku_lite": "BK_ACX0_363019",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/51qfZAq2J4L._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C51qfZAq2J4L.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/51qfZAq2J4L._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/51qfZAq2J4L._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C51qfZAq2J4L.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBThe%20Eye%20of%20the%20Bedlam%20B...,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBMatt%20Dinniman,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C51qfZAq2J4L.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZAThe%20Eye%20of%20the%20...,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Matt%20Dinniman,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/51qfZAq2J4L._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C51qfZAq2J4L.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "subtitle": "Dungeon Crawler Carl, Book 6",
+            "thesaurus_subject_keywords": [
+                "AI_edition_override",
+                "literature-and-fiction"
+            ],
+            "title": "The Eye of the Bedlam Bride"
+        },
+        {
+            "asin": "B002V1OF70",
+            "asset_details": [
+                {
+                    "name": "AI_SSF_RECAP"
+                },
+                {
+                    "attributes": {},
+                    "name": "audio-discovery"
+                }
+            ],
+            "authors": [
+                {
+                    "asin": "B000APO5OM",
+                    "name": "Frank Herbert"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_128_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_128"
+                },
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "LC_64_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_64"
+                },
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "MultiPartBook",
+            "content_type": "Product",
+            "editorial_reviews": [
+                "<p>\u201cUnique...I know nothing comparable to it except <i>Lord of the Rings</i>.\u201d \u2014<i>Arthur C. Clarke</i><br /><br />\u201cOne of the monuments of modern science fiction.\u201d \u2014<i>Chicago Tribune</i><br /><br />\u201cPowerful, convincing, and most ingenious.\u201d \u2014<i>Robert A. Heinlein</i><br /><br />\u201cA portrayal of an alien society more complete and deeply detailed than any other author in the field has managed...a story absorbing equally for its action and philosophical vistas...An astonishing science fiction phenomenon.\u201d \u2014<i>The Washington Post</i></p>"
+            ],
+            "format_type": "unabridged",
+            "has_children": true,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2007-05-29",
+            "language": "english",
+            "merchandising_summary": "NOW A MAJOR MOTION PICTURE directed by Denis Villeneuve, starring Timoth\u00e9e Chalamet, Zendaya, Rebecca Ferguson, Javier Bardem, Josh Brolin, Austin Butler, Florence Pugh, Dave Bautista, Christopher Walken, L\u00e9a Seydoux, Stellan Skarsg\u00e5rd, and Charlotte Rampling Set on the desert planet Arrakis...",
+            "narrators": [
+                {
+                    "name": "Scott Brick"
+                },
+                {
+                    "name": "Orlagh Cassidy"
+                },
+                {
+                    "name": "Euan Morton"
+                },
+                {
+                    "name": "Simon Vance"
+                },
+                {
+                    "name": "Ilyana Kadushin"
+                },
+                {
+                    "name": "Byron Jennings"
+                },
+                {
+                    "name": "David R. Gordon"
+                },
+                {
+                    "name": "Jason Culp"
+                },
+                {
+                    "name": "Kent Broadhurst"
+                },
+                {
+                    "name": "Oliver Wyman"
+                },
+                {
+                    "name": "Patricia Kilgarriff"
+                },
+                {
+                    "name": "Scott Sowers"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/71-1WBgjGoL._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/41rrXYM-wHL._SL500_.jpg"
+            },
+            "publication_datetime": "2007-05-29T01:13:52Z",
+            "publication_name": "Dune",
+            "publisher_name": "Macmillan Audio",
+            "publisher_summary": "<p><b>NOW A MAJOR MOTION PICTURE directed by Denis Villeneuve, starring Timoth\u00e9e Chalamet, Zendaya, Rebecca Ferguson, Javier Bardem, Josh Brolin, Austin Butler, Florence Pugh, Dave Bautista, Christopher Walken, L\u00e9a Seydoux, Stellan Skarsg\u00e5rd, and Charlotte Rampling<br /></b> <br />Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, who would become the mysterious man known as Muad'dib. He would avenge the traitorous plot against his noble family\u2014and would bring to fruition humankind's most ancient and unattainable dream.<br /><br />A stunning blend of adventure and mysticism, environmentalism and politics, Dune won the first Nebula Award, shared the Hugo Award, and formed the basis of what is undoubtedly the grandest epic in science fiction. Frank Herbert's death in 1986 was a tragic loss, yet the astounding legacy of his visionary fiction will live forever.<br /><br /><b>Audie Award winner</b> <br /><br /><b>Longlisted, Audible.com Best of the Year<br /><br />Longlisted, Audible.com 100 Audible Essentials<br /><br /></b></p>",
+            "rating": {
+                "num_reviews": 9079,
+                "overall_distribution": {
+                    "average_rating": 4.673519245875884,
+                    "display_average_rating": "4.7",
+                    "display_stars": 4.5,
+                    "num_five_star_ratings": 97868,
+                    "num_four_star_ratings": 21016,
+                    "num_one_star_ratings": 1106,
+                    "num_ratings": 127300,
+                    "num_three_star_ratings": 5809,
+                    "num_two_star_ratings": 1501
+                },
+                "performance_distribution": {
+                    "average_rating": 4.578509076299354,
+                    "display_average_rating": "4.6",
+                    "display_stars": 4.5,
+                    "num_five_star_ratings": 79165,
+                    "num_four_star_ratings": 19548,
+                    "num_one_star_ratings": 1483,
+                    "num_ratings": 109516,
+                    "num_three_star_ratings": 7280,
+                    "num_two_star_ratings": 2040
+                },
+                "story_distribution": {
+                    "average_rating": 4.724391024176226,
+                    "display_average_rating": "4.7",
+                    "display_stars": 4.5,
+                    "num_five_star_ratings": 88312,
+                    "num_four_star_ratings": 14807,
+                    "num_one_star_ratings": 787,
+                    "num_ratings": 109405,
+                    "num_three_star_ratings": 4299,
+                    "num_two_star_ratings": 1200
+                }
+            },
+            "release_date": "2007-05-29",
+            "runtime_length_min": 1262,
+            "series": [
+                {
+                    "asin": "B005NALAG0",
+                    "sequence": "1",
+                    "title": "Dune",
+                    "url": "/pd/Dune-Audiobook/B005NALAG0"
+                },
+                {
+                    "asin": "B006W3V2B0",
+                    "sequence": "12",
+                    "title": "The Dune Sequence",
+                    "url": "/pd/Dune-Saga-Audiobook/B006W3V2B0"
+                }
+            ],
+            "sku": "BK_AREN_000620",
+            "sku_lite": "BK_AREN_000620",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/41rrXYM-wHL._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C41rrXYM-wHL.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/41rrXYM-wHL._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/41rrXYM-wHL._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C41rrXYM-wHL.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBDune,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBFrank%20Herbert,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C41rrXYM-wHL.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZADune,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Frank%20Herbert,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/41rrXYM-wHL._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C41rrXYM-wHL.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "subtitle": "Book One in the Dune Chronicles",
+            "title": "Dune"
+        },
+        {
+            "asin": "B0GP1KB3T5",
+            "asset_details": [
+                {
+                    "attributes": {},
+                    "name": "audio-discovery"
+                }
+            ],
+            "authors": [
+                {
+                    "asin": "B0GPSBWLJX",
+                    "name": "Sofia Franklyn"
+                }
+            ],
+            "available_codecs": [
+                {
+                    "enhanced_codec": "LC_128_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_128"
+                },
+                {
+                    "enhanced_codec": "LC_32_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_32"
+                },
+                {
+                    "enhanced_codec": "LC_64_22050_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_22_64"
+                },
+                {
+                    "enhanced_codec": "LC_64_44100_stereo",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": true,
+                    "name": "aax_44_64"
+                },
+                {
+                    "enhanced_codec": "aax",
+                    "format": "Enhanced",
+                    "is_kindle_enhanced": false,
+                    "name": "aax"
+                }
+            ],
+            "content_delivery_type": "SinglePartBook",
+            "content_type": "Product",
+            "format_type": "unabridged",
+            "has_children": false,
+            "is_adult_product": false,
+            "is_listenable": true,
+            "is_purchasability_suppressed": false,
+            "is_vvab": false,
+            "issue_date": "2026-11-10",
+            "language": "english",
+            "merchandising_summary": "READ BY THE AUTHOR! *INSTANT #1 NEW YORK TIMES BESTSELLER* An unflinching memoir from Sofia Franklyn, cocreator of the hit podcast Call Her Daddy, offering an explosive story of power, friendship, reclamation, and surviving yourself. Long before the internet was watching, Sofia Franklyn learned...",
+            "narrators": [
+                {
+                    "name": "Sofia Franklyn"
+                }
+            ],
+            "product_images": {
+                "1024": "https://m.media-amazon.com/images/I/71qRHtZJW-L._SL1024_.jpg",
+                "500": "https://m.media-amazon.com/images/I/41p67DFHXmL._SL500_.jpg"
+            },
+            "publication_datetime": "2026-11-10T08:00:00Z",
+            "publisher_name": "Simon & Schuster Audio",
+            "publisher_summary": "<b>READ BY THE AUTHOR!</b><br /><br /><b>*INSTANT #1 <i>NEW YORK TIMES</i> BESTSELLER*</b><br /> <br /> <b>An unflinching memoir from Sofia Franklyn, cocreator of the hit podcast <i>Call Her Daddy</i></b><b>, offering an explosive story of power, friendship, reclamation, and surviving yourself.</b><br /><br />Long before the internet was watching, Sofia Franklyn learned to disappear. Dysfunction was normal and escape was instinct. New York City offered reinvention, and there she met Alex Cooper. They moved quickly: roommates, best friends, business partners.<br /> <br /><i>Call Her Daddy</i> became a phenomenon overnight, evolving into a cultural force and transforming its hosts into avatars of a moment and then into targets. But at the height of the show\u2019s early success, their relationship imploded.<br /> <br />In hindsight, the warning signs were everywhere. Secrets, omissions, things left unsaid. Millions watched as Sofia went from one half of a beloved duo to the villain in the internet\u2019s messiest breakup. She found herself at rock bottom again, not by the familiar hands of men, but by the unexpected betrayal of another woman. What followed was a private collapse that forced a reckoning, leading Sofia to interrogate her ambition and the cost of being understood as a headline.<br /> <br />After years of silence, Sofia tells her side for the first time. <i>Daddy Issues</i> is not a story of revenge. It\u2019s a testimony and a raw, darkly funny portrait of girlhood, friendship, sexuality, agency, and healing. At its core, it is a story of reclamation and the long, brutal work of surviving yourself.",
+            "rating": {
+                "num_reviews": 366,
+                "overall_distribution": {
+                    "average_rating": 4.827008378511582,
+                    "display_average_rating": "4.8",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 1815,
+                    "num_four_star_ratings": 132,
+                    "num_one_star_ratings": 19,
+                    "num_ratings": 2029,
+                    "num_three_star_ratings": 46,
+                    "num_two_star_ratings": 17
+                },
+                "performance_distribution": {
+                    "average_rating": 4.772478887232985,
+                    "display_average_rating": "4.8",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 1743,
+                    "num_four_star_ratings": 151,
+                    "num_one_star_ratings": 22,
+                    "num_ratings": 2013,
+                    "num_three_star_ratings": 72,
+                    "num_two_star_ratings": 25
+                },
+                "story_distribution": {
+                    "average_rating": 4.829110779930452,
+                    "display_average_rating": "4.8",
+                    "display_stars": 5.0,
+                    "num_five_star_ratings": 1809,
+                    "num_four_star_ratings": 122,
+                    "num_one_star_ratings": 19,
+                    "num_ratings": 2013,
+                    "num_three_star_ratings": 43,
+                    "num_two_star_ratings": 20
+                }
+            },
+            "release_date": "2026-11-10",
+            "runtime_length_min": 379,
+            "sku": "BK_SANS_015135",
+            "sku_lite": "BK_SANS_015135",
+            "social_media_images": {
+                "facebook": "https://m.media-amazon.com/images/I/41p67DFHXmL._SL10_UR1600,800_CR200,50,1200,630_CLa%7C1200,630%7C41p67DFHXmL.jpg%7C0,0,1200,630+82,82,465,465_PJAdblSocialShare-Gradientoverlay-largeasin-0to70,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Large,TopLeft,600,270_OU01_ZBLISTENING%20ON,617,216,52,500,AudibleSansMd,30,255,255,255.jpg",
+                "ig_bg": "https://m.media-amazon.com/images/I/41p67DFHXmL._SL200_BL80_UR1080,2160.jpg",
+                "ig_static_with_bg": "https://m.media-amazon.com/images/I/41p67DFHXmL._SL200_BL80_UR1080,2160_CLa%7C1080,2160%7C41p67DFHXmL.jpg%7C0,0,1080,2160+288,614,500,500_PJAdblSocialShare-Gradientoverlay-Radial,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Small,TopLeft,290,461_ZBLISTENING%20ON,290,410,52,500,AudibleSansMd,34,255,255,255_ZBDaddy%20Issues,290,1183,52,500,AudibleSansSm,32,255,255,255_ZBSofia%20Franklyn,290,1247,52,500,AudibleSansRg,28,255,255,255.jpg",
+                "ig_sticker": "https://m.media-amazon.com/images/I/71UyRin7-TL._CLa%7C614,913%7C41p67DFHXmL.jpg%7C0,0,614,913+70,79,471,473_FMpng_PJAudible-logo-dk,BottomLeft,70,-100_ZADaddy%20Issues,70,560,65,500,AudibleSansSm,42,54,54,54_ZAby%20Sofia%20Franklyn,70,640,52,517,AudibleSansRg,32,0,0,0.png",
+                "twitter": "https://m.media-amazon.com/images/I/41p67DFHXmL._SL10_UR1600,800_CR200,50,1024,512_CLa%7C1024,512%7C41p67DFHXmL.jpg%7C0,0,1024,512+67,67,376,376_PJAdblSocialShare-Gradientoverlay-twitter-largeasin-0to60,TopLeft,0,0_PJAdblSocialShare-AudibleLogo-Medium,TopLeft,490,223_OU01_ZBLISTENING%20ON,483,152,55,450,AudibleSansMd,32,255,255,255.jpg"
+            },
+            "subtitle": "A Memoir",
+            "title": "Daddy Issues"
+        }
+    ],
+    "response_groups": [
+        "product_desc",
+        "always-returned",
+        "product_extended_attrs",
+        "contributors",
+        "series",
+        "rating",
+        "media",
+        "product_attrs"
+    ],
+    "total_results": 151
+}

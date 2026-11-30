@@ -1,0 +1,36 @@
+name: CI
+# Every push and pull request, and called by docker-publish.yml so an image
+# is only published from a commit that passes. `pull_request` (never
+# `pull_request_target`): a fork's PR runs with a read-only token.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      # The trimmed ffmpeg the image ships, built once per Dockerfile change.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v4
+        with:
+          path: .cache/ffmpeg
+          key: ffmpeg-${{ hashFiles('deploy/Dockerfile') }}
+      - name: Type-check the web app
+        working-directory: web
+        run: bun install --frozen-lockfile && bun run check
+      # Go tests in a container, against SQLite and a throwaway Postgres.
+      - run: scripts/test.sh -count=1
