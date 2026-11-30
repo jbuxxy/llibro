@@ -14,7 +14,7 @@ RUN bun run build
 # chapters. Built with SIMD and -O2: decoding and AAC encoding run several
 # times faster than a size-optimized build, for a few extra MB. Source verified by its release
 # signature (FFmpeg key FCF986EA15E6E293A5644F10B4322F04D67658D8) when pinned.
-FROM alpine:3.22 AS ffmpeg
+FROM alpine:3.24 AS ffmpeg
 ARG FFMPEG_VERSION=9.0.2
 ARG FFMPEG_SHA256=8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
 RUN apk add --no-cache build-base curl xz nasm
