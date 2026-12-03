@@ -205,3 +205,40 @@ func TestRenameKeepsASeriesItsIn(t *testing.T) {
 		t.Fatalf("moved between its own series: %+v", plan)
 	}
 }
+
+// A copy kept aside as the wrong version keeps its "(other version, …)"
+// note while Llibro asks about it; once it's kept, it's named like any copy.
+func TestRenameKeptAsideCopy(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	ref := "Orson Scott Card/The Enderverse/Book 6 - Ender's Game (other version, 11h 11m)"
+	write(t, root, ref+"/Ender's Game.m4b", []byte("a"))
+	write(t, root, ref+"/metadata.json", meta(map[string]any{"title": "Ender's Game", "authors": []string{"Orson Scott Card"},
+		"narrators": []string{"Stefan Rudnicki"}, "series": []string{"The Enderverse #6"}}))
+	db := storetest.DBs(t)["sqlite"]
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	scan := &library.Scanner{DB: db, Books: &books.Store{DB: db}, Root: root, Log: log}
+	if _, err := scan.Scan(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var book int64
+	db.QueryRow(ctx, "SELECT book_id FROM library_items WHERE ref = ?", ref).Scan(&book)
+	if err := library.AddDecision(ctx, db, book, 0, ref, "wrong-version", "keep?"); err != nil {
+		t.Fatal(err)
+	}
+	s := &Service{DB: db, MediaDir: func() string { return root }, WorkDir: func() string { return t.TempDir() }, Log: log}
+	plan, err := s.PreviewRename(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan) != 0 {
+		t.Fatalf("asked about, but moved: %+v", plan)
+	}
+	db.Exec(ctx, "UPDATE decisions SET resolved_at = 1")
+	if plan, err = s.PreviewRename(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if want := "Orson Scott Card/The Enderverse/Book 6 - Ender's Game"; len(plan) != 1 || plan[0].NewFolder != want {
+		t.Fatalf("kept: plan %+v, want %q", plan, want)
+	}
+}
