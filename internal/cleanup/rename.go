@@ -109,6 +109,11 @@ func (s *Service) PreviewRename(ctx context.Context) ([]Rename, error) {
 			for _, sr := range p.Series {
 				m.Series = append(m.Series, work.Series{Name: sr.Name, Sequence: sr.Sequence})
 			}
+			// Listed in several series (two reading orders): one it's filed
+			// under already is as right as the other, so it stays put
+			if c0.series != "" {
+				m.Series = process.PreferSeries(m.Series, func(name string) bool { return work.Normalize(name) == work.Normalize(c0.series) })
+			}
 		}
 		title := m.Title
 		base := process.FolderFor(m)
