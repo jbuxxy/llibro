@@ -8,7 +8,8 @@ package cleanup
 // A book with several copies has each named for its narrator: " (Narrator)"
 // after the folder name, and the same in its album tag, so Plex keeps them
 // apart (see process/version.go); a copy kept aside as the wrong version
-// keeps its "(other version, …)" note. Only folders move (same share, so
+// keeps its "(other version, …)" note while Llibro is still asking about it.
+// Once it's kept, it's a copy like any other. Only folders move (same share, so
 // it's a rename, not a copy), and a book's single audio file is renamed
 // after the title; multi-file books keep their file names.
 
@@ -25,6 +26,7 @@ import (
 
 	"github.com/jbuxxy/llibro/internal/audible"
 	"github.com/jbuxxy/llibro/internal/files"
+	"github.com/jbuxxy/llibro/internal/library"
 	"github.com/jbuxxy/llibro/internal/process"
 	"github.com/jbuxxy/llibro/internal/work"
 )
@@ -119,10 +121,14 @@ func (s *Service) PreviewRename(ctx context.Context) ([]Rename, error) {
 		base := process.FolderFor(m)
 		// One copy takes the plain name. Several: each is named for its
 		// narrator (or "Version N" where that's unknown or shared). A copy
-		// kept aside as the wrong version keeps its note instead.
+		// kept aside as the wrong version keeps its note instead, until the
+		// question about it is answered.
+		aside := map[int]string{}
 		var kept []int
 		for i, c := range cs {
-			if !reOtherVersion.MatchString(c.ref) {
+			if note := reOtherVersion.FindString(c.ref); note != "" && library.HasOpenDecision(ctx, s.DB, c.ref) {
+				aside[i] = note
+			} else {
 				kept = append(kept, i)
 			}
 		}
@@ -138,7 +144,7 @@ func (s *Service) PreviewRename(ctx context.Context) ([]Rename, error) {
 		}
 		for i, c := range cs {
 			target := base
-			if note := reOtherVersion.FindString(c.ref); note != "" {
+			if note := aside[i]; note != "" {
 				target += note
 			} else if l := labels[i]; l != "" {
 				target = process.Labelled(base, l)
