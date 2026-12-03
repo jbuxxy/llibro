@@ -400,7 +400,7 @@
                     {:else if v.favorite}
                       <svg viewBox="0 0 24 24" class="size-4 shrink-0 fill-amber-brand" aria-label="Favorite"><path d="m12 17.3 6.2 3.7-1.6-7 5.4-4.7-7.1-.6L12 2 9.1 8.7 2 9.3l5.4 4.7-1.6 7z" /></svg>
                     {/if}
-                    <span class="min-w-0">{v.narrator ? `Read by ${v.narrator}` : 'Narrator Unknown'}</span>
+                    <span class="min-w-0" title={v.edition && v.narrator ? `Read by ${v.narrator}` : undefined}>{v.edition ? `${v.edition} Edition` : v.narrator ? `Read by ${v.narrator}` : 'Narrator Unknown'}</span>
                   </p>
                   <p class="mt-0.5 text-xs text-ink-3">
                     {#if v.seconds}<span class="num">{runtime(Math.round(v.seconds / 60))}</span>{/if}
@@ -414,7 +414,7 @@
                 {#if admin && v.folder && !d}
                   <div class="flex shrink-0 gap-2">
                     <button class="btn-secondary btn-sm" disabled={busy} onclick={() => (matching = matching === v.folder ? null : v.folder!)}>Fix Match</button>
-                    <button class="btn-secondary danger btn-sm" disabled={busy} onclick={() => remove(v.folder!, v.narrator ? `the ${v.narrator} version` : 'this copy')}>Delete</button>
+                    <button class="btn-secondary danger btn-sm" disabled={busy} onclick={() => remove(v.folder!, v.edition ? `the ${v.edition} version` : v.narrator ? `the ${v.narrator} version` : 'this copy')}>Delete</button>
                   </div>
                 {/if}
               </div>

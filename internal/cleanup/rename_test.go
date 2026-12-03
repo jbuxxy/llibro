@@ -135,3 +135,42 @@ func TestRenameKeepsFavorite(t *testing.T) {
 		t.Fatalf("favorite now %q", fav)
 	}
 }
+
+// A full-cast production is a version of the book: it moves beside the
+// narration, named for its edition, and the narration is named for its
+// narrator.
+func TestRenameFullCastIsAVersion(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	plain := "J.K. Rowling/Harry Potter/Book 1 - Harry Potter and the Sorcerer's Stone, Book 1"
+	full := "J.K. Rowling/Harry Potter (Full-Cast Editions)/Book 1 - Harry Potter and the Sorcerer’s Stone (Full-Cast Edition)"
+	write(t, root, plain+"/Harry Potter and the Sorcerer's Stone, Book 1.m4b", []byte("a"))
+	write(t, root, plain+"/metadata.json", meta(map[string]any{"title": "Harry Potter and the Sorcerer's Stone, Book 1", "authors": []string{"J.K. Rowling"},
+		"narrators": []string{"Jim Dale"}, "series": []string{"Harry Potter #1"}}))
+	write(t, root, full+"/Harry Potter and the Sorcerer’s Stone (Full-Cast Edition).m4b", []byte("bb"))
+	write(t, root, full+"/metadata.json", meta(map[string]any{"title": "Harry Potter and the Sorcerer’s Stone (Full-Cast Edition)", "authors": []string{"J.K. Rowling"},
+		"narrators": []string{"Hugh Laurie", "Matthew Macfadyen"}, "series": []string{"Harry Potter (Full-Cast Editions) #1"}}))
+	db := storetest.DBs(t)["sqlite"]
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	scan := &library.Scanner{DB: db, Books: &books.Store{DB: db}, Root: root, Log: log}
+	if _, err := scan.Scan(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	db.QueryRow(ctx, "SELECT count(DISTINCT book_id) FROM library_items WHERE source = 'disk'").Scan(&n)
+	if n != 1 {
+		t.Fatalf("the two copies are %d books", n)
+	}
+	s := &Service{DB: db, MediaDir: func() string { return root }, WorkDir: func() string { return t.TempDir() }, Log: log}
+	plan, err := s.PreviewRename(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, r := range plan {
+		got[r.Folder] = r.NewFolder
+	}
+	if got[plain] != plain+" (Jim Dale)" || got[full] != plain+" (Full Cast)" {
+		t.Fatalf("plan: %+v", plan)
+	}
+}

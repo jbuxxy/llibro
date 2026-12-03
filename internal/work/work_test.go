@@ -61,6 +61,16 @@ func TestSameBook(t *testing.T) {
 			Item{Title: "The Hobbit", Authors: []string{"J. R. R. Tolkien"}},
 			Item{Title: "The Hobbit", Authors: []string{"J.R.R. Tolkien"}},
 		},
+		{
+			"a full-cast production is a version of the book",
+			Item{Title: "Harry Potter and the Deathly Hallows (Full-Cast Edition)", Authors: []string{"J.K. Rowling"}, Series: []Series{{"Harry Potter (Full-Cast Editions)", "7"}}},
+			Item{Title: "Harry Potter and the Deathly Hallows, Book 7", Authors: []string{"J.K. Rowling"}, Series: []Series{{"Harry Potter", "7"}}},
+		},
+		{
+			"so is an abridged one",
+			Item{Title: "Timeline", Authors: []string{"Michael Crichton"}, Abridged: true},
+			Item{Title: "Timeline", Authors: []string{"Michael Crichton"}},
+		},
 	}
 	for _, c := range cases {
 		ka, kb := Keys(c.a), Keys(c.b)
@@ -84,16 +94,6 @@ func TestDifferentBooks(t *testing.T) {
 			"HWFWM 10 vs 11",
 			Item{Title: "He Who Fights with Monsters 10", Authors: []string{"Shirtaloon"}},
 			Item{Title: "He Who Fights with Monsters 11: A LitRPG Adventure", Authors: []string{"Shirtaloon"}},
-		},
-		{
-			"Full-Cast Harry Potter is its own production",
-			Item{Title: "Harry Potter and the Deathly Hallows (Full-Cast Edition)", Authors: []string{"J.K. Rowling"}, Series: []Series{{"Harry Potter (Full-Cast Editions)", "7"}}},
-			Item{Title: "Harry Potter and the Deathly Hallows", Authors: []string{"J.K. Rowling"}, Series: []Series{{"Harry Potter", "7"}}},
-		},
-		{
-			"abridged is its own production",
-			Item{Title: "Timeline", Authors: []string{"Michael Crichton"}, Abridged: true},
-			Item{Title: "Timeline", Authors: []string{"Michael Crichton"}},
 		},
 		{
 			"same title, different author",

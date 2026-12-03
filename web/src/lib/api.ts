@@ -226,8 +226,9 @@ async function seriesMatch(ids: string[], onEvent: (e: SeriesEvent) => void): Pr
 // A keep-or-delete question about a copy that isn't the version asked for.
 export type Decision = { id: number; bookId: number; requestId?: number; folder: string; reason: string; kind?: 'length' | 'wrong-version' | 'extra' | ''; createdAt: number }
 
-// One copy of a book in the library: a narration.
+// One copy of a book in the library: a narration, or a production of it.
 export type Version = {
+  edition?: string // "Full Cast", "Dramatized", "Abridged"; none for a plain narration
   folder?: string
   narrator?: string // who reads it, matched by length when possible
   label?: string // what the files say, when that's different

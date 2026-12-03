@@ -9,7 +9,7 @@
   <img src="docs/screenshots/book-phone.webp" width="24%" alt="A book's details on a phone, with the rest of its series">
 </p>
 
-- **One copy per book.** Editions (different ASINs/ISBNs) of the same book are recognized as one book, so a book is never requested or stored twice. Full-cast, dramatized and abridged productions stay separate, and you can keep a second narration on purpose.
+- **One copy per book.** Editions (different ASINs/ISBNs) of the same book are recognized as one book, so a book is never requested or stored twice. Full-cast, dramatized and abridged productions count as versions of the book, like a second narration you keep on purpose: each copy's folder and album tag carry its edition or narrator (`Book 1 - … (Full Cast)`, `… (Andy Serkis)`), so Plex and other players keep them apart.
 - **Audible metadata.** Search and tags come from Audible's catalog; chapter names from Audnexus when the recording matches.
 - **Discover.** The next book in each series you have, books like the ones in your library, picks based on what each person is listening to (Audiobookshelf progress, Plex history), and popular new releases in your genres.
 - **Indexers and clients.** Prowlarr (all its indexers at once), Jackett/Torznab or Newznab; qBittorrent and SABnzbd. Releases are scored, and wrong books, ebooks, other languages, other narrations and incomplete uploads are rejected with a reason. A download that stalls is blocklisted and the next release tried. Box sets are split into their books.

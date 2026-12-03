@@ -160,7 +160,7 @@ func (w *Worker) Process(ctx context.Context, r requests.Request) error {
 	// are each named for their narrator, folder and album tag (version.go).
 	var ver versionPlan
 	if r.AddVersion && len(meta.Narrators) > 0 {
-		ver = w.planVersion(ctx, r.BookID, meta.Narrators[0])
+		ver = w.planVersion(ctx, r.BookID, CopyLabel(meta.Title+" "+meta.Subtitle, "", meta.Narrators[0]))
 		meta.Album = AlbumWith(meta.Title, ver.label)
 	}
 	work := filepath.Join(w.WorkDir(), "request-"+strconv.FormatInt(r.ID, 10))
@@ -462,13 +462,15 @@ func (w *Worker) removeSeeded(ctx context.Context) {
 }
 
 // mainCopy is the folder of a book's main copy in the library (the starred
-// one, or else the first) and its narrator. "" if it has none.
-func (w *Worker) mainCopy(ctx context.Context, bookID int64) (ref, narrator string) {
-	w.Requests.DB.QueryRow(ctx, `SELECT li.ref, CASE WHEN li.edition_narrator <> '' AND li.edition_match IN ('verified', 'mislabelled') THEN li.edition_narrator ELSE li.narrator END
+// one, or else the first) and its label (CopyLabel: its edition or
+// narrator). "" if it has none.
+func (w *Worker) mainCopy(ctx context.Context, bookID int64) (ref, label string) {
+	var title, narrator string
+	w.Requests.DB.QueryRow(ctx, `SELECT li.ref, li.title, CASE WHEN li.edition_narrator <> '' AND li.edition_match IN ('verified', 'mislabelled') THEN li.edition_narrator ELSE li.narrator END
 		FROM library_items li JOIN books b ON b.id = li.book_id
 		WHERE li.book_id = ? AND li.source = 'disk' AND li.audio_files > 0
-		ORDER BY CASE WHEN li.ref = b.favorite_ref THEN 0 ELSE 1 END, li.id LIMIT 1`, bookID).Scan(&ref, &narrator)
-	return ref, narrator
+		ORDER BY CASE WHEN li.ref = b.favorite_ref THEN 0 ELSE 1 END, li.id LIMIT 1`, bookID).Scan(&ref, &title, &narrator)
+	return ref, CopyLabel(title, ref, narrator)
 }
 
 // versionPlan is where another narration of a book goes, beside the copy
@@ -480,12 +482,13 @@ type versionPlan struct {
 	mainLabel string // its label, once the new one is in ("" = it has one)
 }
 
-func (w *Worker) planVersion(ctx context.Context, bookID int64, narrator string) versionPlan {
+// label is the new copy's (CopyLabel).
+func (w *Worker) planVersion(ctx context.Context, bookID int64, label string) versionPlan {
 	ref, mainNarr := w.mainCopy(ctx, bookID)
 	if ref == "" {
-		return versionPlan{label: narrator}
+		return versionPlan{label: label}
 	}
-	labels := VersionLabels([]string{mainNarr, narrator})
+	labels := VersionLabels([]string{mainNarr, label})
 	p := versionPlan{label: labels[1], main: ref}
 	if note := reOtherVersion.FindString(ref); note != "" {
 		p.base = strings.TrimSuffix(ref, note) // kept aside: not renamed

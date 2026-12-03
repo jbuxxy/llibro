@@ -57,6 +57,26 @@ func Edition(it Item) string {
 	return ""
 }
 
+// EditionLabel names an edition (from Edition) as a version of the book is
+// named: "Full Cast", "Dramatized", "Abridged"; "" for a plain narration.
+func EditionLabel(edition string) string {
+	switch edition {
+	case "fullcast":
+		return "Full Cast"
+	case "drama":
+		return "Dramatized"
+	case "abridged":
+		return "Abridged"
+	}
+	return ""
+}
+
+// CopyEdition is the edition of one copy of a book, from its title and
+// where it's kept ("Harry Potter (Full-Cast Editions)/…").
+func CopyEdition(title, folder string) string {
+	return Edition(Item{Title: title, Subtitle: folder})
+}
+
 // IsFullCast, IsDrama and IsAbridged spot production markers in lower-case
 // text (titles, release names).
 func IsFullCast(low string) bool { return reFullCast.MatchString(low) }
@@ -71,13 +91,16 @@ var (
 
 // Keys returns the identity keys for a record, most specific first. A record
 // with no usable author or title returns nil (it can't be matched safely).
+// A full-cast, dramatized or abridged production is a version of the book,
+// like another narration, so the edition isn't part of the key. (Keys still
+// end in "|e:", the form they were first stored in.)
 func Keys(it Item) []string {
 	author := PrimaryAuthor(it.Authors)
 	title, num := TitleKey(it.Title, it.Subtitle)
 	if author == "" || title == "" {
 		return nil
 	}
-	ed := "|e:" + Edition(it)
+	ed := "|e:"
 	var keys []string
 	for _, s := range it.Series {
 		name := Normalize(stripBrackets(s.Name))
