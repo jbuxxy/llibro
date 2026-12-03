@@ -229,6 +229,7 @@ export type Decision = { id: number; bookId: number; requestId?: number; folder:
 // One copy of a book in the library: a narration, or a production of it.
 export type Version = {
   edition?: string // "Full Cast", "Dramatized", "Abridged"; none for a plain narration
+  item?: number // the copy: its own cover is /api/books/{id}/cover?item=
   folder?: string
   narrator?: string // who reads it, matched by length when possible
   label?: string // what the files say, when that's different

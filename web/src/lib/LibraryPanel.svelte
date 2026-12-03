@@ -376,7 +376,9 @@
           {#each versions as v, i (v.folder || `#${i}`)}
             {@const d = admin ? decisionFor(v.folder) : undefined}
             <li out:collapse class="rounded-lg border p-3 {d ? 'border-warn/50 bg-warn/5' : 'border-subtle'}">
-              <div class="flex flex-wrap items-start gap-x-4 gap-y-2">
+              <!-- This copy's own cover, top right -->
+              <div class="flex items-start gap-3">
+              <div class="flex min-w-0 flex-1 flex-wrap items-start gap-x-4 gap-y-2">
                 <div class="min-w-0 flex-1 basis-52">
                   <p class="flex items-center gap-1.5 text-sm font-medium">
                     {#if admin && v.folder && book.versions.length > 1}
@@ -417,6 +419,8 @@
                     <button class="btn-secondary danger btn-sm" disabled={busy} onclick={() => remove(v.folder!, v.edition ? `the ${v.edition} version` : v.narrator ? `the ${v.narrator} version` : 'this copy')}>Delete</button>
                   </div>
                 {/if}
+              </div>
+              {#if v.item}<Cover url="/api/books/{book.id}/cover?item={v.item}" class="size-14 shrink-0 rounded-md sm:size-16" />{/if}
               </div>
               {#if d}
                 <div class="mt-3 border-t border-warn/30 pt-3">
