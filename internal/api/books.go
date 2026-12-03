@@ -53,6 +53,7 @@ type Version struct {
 	Match    string `json:"match,omitempty"`    // verified | mislabelled | ambiguous | unmatched | noeditions | ""
 	Favorite bool   `json:"favorite,omitempty"` // starred: the book shows its cover
 	Edition  string `json:"edition,omitempty"`  // "Full Cast", "Dramatized", "Abridged"; "" for a plain narration
+	Item     int64  `json:"item,omitempty"`     // the copy, for its own cover: /api/books/{id}/cover?item=
 }
 
 // libraryBooks lists every book that's in the library or has a request.
@@ -117,7 +118,7 @@ func (s *Server) libraryBooks(w http.ResponseWriter, r *http.Request) {
 			latest[q.BookID] = q
 		}
 	}
-	vrows, err := s.DB.Query(ctx, `SELECT book_id, ref, title, narrator, asin, CASE WHEN audio_sec > 0 THEN audio_sec ELSE duration_sec END,
+	vrows, err := s.DB.Query(ctx, `SELECT book_id, id, ref, title, narrator, asin, CASE WHEN audio_sec > 0 THEN audio_sec ELSE duration_sec END,
 		edition_asin, edition_narrator, edition_match
 		FROM library_items WHERE source = 'disk' AND audio_files > 0 AND book_id IS NOT NULL ORDER BY ref`)
 	if err == nil {
@@ -125,7 +126,7 @@ func (s *Server) libraryBooks(w http.ResponseWriter, r *http.Request) {
 			var id int64
 			var v Version
 			var edASIN, edNarr, title string
-			if vrows.Scan(&id, &v.Folder, &title, &v.Narrator, &v.ASIN, &v.Seconds, &edASIN, &edNarr, &v.Match) != nil {
+			if vrows.Scan(&id, &v.Item, &v.Folder, &title, &v.Narrator, &v.ASIN, &v.Seconds, &edASIN, &edNarr, &v.Match) != nil {
 				continue
 			}
 			v.Edition = work.EditionLabel(work.CopyEdition(title, v.Folder))
@@ -217,11 +218,17 @@ func (s *Server) favoriteCovers(ctx context.Context, rs []SearchResult) error {
 func (s *Server) bookCover(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	var ref string
-	// The starred copy's folder if it's still there, else the first.
-	err := s.DB.QueryRow(r.Context(), `SELECT COALESCE(
+	var err error
+	if item, _ := strconv.ParseInt(r.URL.Query().Get("item"), 10, 64); item > 0 {
+		// One copy's own cover (a version in the library panel)
+		err = s.DB.QueryRow(r.Context(), "SELECT ref FROM library_items WHERE id = ? AND book_id = ? AND source = 'disk'", item, id).Scan(&ref)
+	} else {
+		// The starred copy's folder if it's still there, else the first.
+		err = s.DB.QueryRow(r.Context(), `SELECT COALESCE(
 		(SELECT li.ref FROM library_items li JOIN books b ON b.id = li.book_id
 			WHERE li.book_id = ? AND li.ref = b.favorite_ref AND li.source = 'disk' AND li.audio_files > 0),
 		(SELECT min(ref) FROM library_items WHERE book_id = ? AND source = 'disk' AND audio_files > 0), '')`, id, id).Scan(&ref)
+	}
 	if err != nil || ref == "" {
 		http.NotFound(w, r)
 		return
