@@ -563,6 +563,7 @@ func (s *Service) rebuild(ctx context.Context, c library.Copy, batch, kind strin
 			meta.Authors = []string{c.Author}
 		}
 	}
+	meta.Album = process.AlbumWith(meta.Title, process.FolderLabel(meta.Title, dir)) // a version stays apart from the book's other copies in Plex
 	work := filepath.Join(s.WorkDir(), "cleanup-"+id("rebuild", c.Ref))
 	os.RemoveAll(work)
 	if err := os.MkdirAll(work, 0o755); err != nil {

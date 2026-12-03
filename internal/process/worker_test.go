@@ -205,7 +205,7 @@ func TestAddVersionNamedLikeMainCopy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.Exec(ctx, `INSERT INTO library_items (source, ref, title, author, audio_files, scanned_at, book_id) VALUES ('disk', ?, 'x', 'y', 1, 'x', ?)`, mainRef, first.BookID); err != nil {
+	if _, err := db.Exec(ctx, `INSERT INTO library_items (source, ref, title, author, narrator, audio_files, scanned_at, book_id) VALUES ('disk', ?, 'x', 'y', 'Jim Dale', 1, 'x', ?)`, mainRef, first.BookID); err != nil {
 		t.Fatal(err)
 	}
 
@@ -232,5 +232,14 @@ func TestAddVersionNamedLikeMainCopy(t *testing.T) {
 		r, _ := rs.Get(ctx, req.ID)
 		found, _ := filepath.Glob(filepath.Join(media, "J.K. Rowling", "*", "*", "*.m4b"))
 		t.Fatalf("not at %s: %v (status %s %q; m4b files %v)", want, err, r.Status, r.Detail, found)
+	}
+	// And the copy you had is named for its narrator now there are two.
+	if _, err := os.Stat(filepath.Join(media, mainRef+" (Jim Dale)", mainFile)); err != nil {
+		t.Fatalf("main copy not renamed: %v", err)
+	}
+	var ref string
+	db.QueryRow(ctx, "SELECT ref FROM library_items WHERE book_id = ?", first.BookID).Scan(&ref)
+	if ref != mainRef+" (Jim Dale)" {
+		t.Fatalf("library item still at %q", ref)
 	}
 }

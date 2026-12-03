@@ -5,11 +5,12 @@ package cleanup
 //
 //	Author/Series/Book N - Title/Title.m4b   (or Author/Title/Title.m4b)
 //
-// Another narration of a book you have gets " (Narrator)" after the folder
-// name; a copy kept aside as the wrong version keeps its "(other version,
-// …)" note. Only folders move (same share, so it's a rename, not a copy),
-// and a book's single audio file is renamed after the title; multi-file
-// books keep their file names.
+// A book with several copies has each named for its narrator: " (Narrator)"
+// after the folder name, and the same in its album tag, so Plex keeps them
+// apart (see process/version.go); a copy kept aside as the wrong version
+// keeps its "(other version, …)" note. Only folders move (same share, so
+// it's a rename, not a copy), and a book's single audio file is renamed
+// after the title; multi-file books keep their file names.
 
 import (
 	"context"
@@ -38,12 +39,14 @@ type copyRow struct {
 
 // Rename is one folder (and maybe its audio file) to rename.
 type Rename struct {
-	Folder    string `json:"folder"`            // now, relative to the library
-	NewFolder string `json:"newFolder"`         // after
-	File      string `json:"file,omitempty"`    // the single audio file, now
-	NewFile   string `json:"newFile,omitempty"` // after ("" = unchanged)
-	Title     string `json:"title"`             // the book
-	Blocked   string `json:"blocked,omitempty"` // why it can't be renamed now
+	Folder    string `json:"folder"`             // now, relative to the library
+	NewFolder string `json:"newFolder"`          // after
+	File      string `json:"file,omitempty"`     // the single audio file, now
+	NewFile   string `json:"newFile,omitempty"`  // after ("" = unchanged)
+	Album     string `json:"album,omitempty"`    // its album tag, now
+	NewAlbum  string `json:"newAlbum,omitempty"` // after ("" = unchanged)
+	Title     string `json:"title"`              // the book
+	Blocked   string `json:"blocked,omitempty"`  // why it can't be renamed now
 }
 
 var reOtherVersion = regexp.MustCompile(` \(other version, [^)]*\)$`)
@@ -108,41 +111,52 @@ func (s *Service) PreviewRename(ctx context.Context) ([]Rename, error) {
 		}
 		title := m.Title
 		base := process.FolderFor(m)
-		// The main copy takes the plain name: the one already there, or else
-		// the starred one, or else the first. The rest are versions, named
-		// for their narrator.
-		main := 0
+		// One copy takes the plain name. Several: each is named for its
+		// narrator (or "Version N" where that's unknown or shared). A copy
+		// kept aside as the wrong version keeps its note instead.
+		var kept []int
 		for i, c := range cs {
-			if c.favorite {
-				main = i
+			if !reOtherVersion.MatchString(c.ref) {
+				kept = append(kept, i)
 			}
 		}
-		for i, c := range cs {
-			if c.ref == base {
-				main = i
+		labels := map[int]string{}
+		if len(kept) > 1 {
+			narrators := make([]string, len(kept))
+			for k, i := range kept {
+				narrators[k] = cs[i].narrator
+			}
+			for k, l := range process.VersionLabels(narrators) {
+				labels[kept[k]] = l
 			}
 		}
 		for i, c := range cs {
 			target := base
 			if note := reOtherVersion.FindString(c.ref); note != "" {
 				target += note
-			} else if i != main {
-				label := c.narrator
-				if label == "" || (cs[main].narrator != "" && lastWord(label) == lastWord(cs[main].narrator)) {
-					label = fmt.Sprintf("Version %d", i+1)
-				}
-				target += " (" + files.SafeName(label, 80) + ")"
+			} else if l := labels[i]; l != "" {
+				target = process.Labelled(base, l)
 			}
 			r := Rename{Folder: c.ref, NewFolder: target, Title: title}
 			if c.audioFiles == 1 {
 				if f := singleAudio(filepath.Join(media, c.ref)); f != "" {
 					want := strings.TrimSuffix(process.FileName(m), ".m4b") + strings.ToLower(filepath.Ext(f))
+					r.File = f
 					if f != want {
-						r.File, r.NewFile = f, want
+						r.NewFile = want
+					}
+					// The album tag follows the folder (copies of one book
+					// tagged alike are one book in Plex). Read only where it
+					// may differ from the title: a book with several copies,
+					// or a folder with a label.
+					if len(cs) > 1 || strings.HasSuffix(c.ref, ")") {
+						if have, want, ok := process.WantAlbum(filepath.Join(media, c.ref, f), target); ok && have != want {
+							r.Album, r.NewAlbum = have, want
+						}
 					}
 				}
 			}
-			if r.NewFolder == r.Folder && r.NewFile == "" {
+			if r.NewFolder == r.Folder && r.NewFile == "" && r.NewAlbum == "" {
 				continue
 			}
 			switch {
@@ -184,6 +198,19 @@ func (s *Service) ApplyRename(ctx context.Context, folders []string, progress fu
 			continue
 		}
 		err := renameOne(media, r)
+		// A starred copy stays starred under its new name.
+		if err == nil && r.NewFolder != r.Folder {
+			s.DB.Exec(ctx, "UPDATE books SET favorite_ref = ? WHERE favorite_ref = ?", r.NewFolder, r.Folder)
+		}
+		if err == nil && r.NewAlbum != "" {
+			file := r.NewFile
+			if file == "" {
+				file = r.File
+			}
+			if _, aerr := process.SyncAlbum(filepath.Join(media, r.NewFolder, file)); aerr != nil {
+				err = fmt.Errorf("renamed, but the album tag couldn't be set: %w", aerr)
+			}
+		}
 		if progress != nil {
 			progress(r, err)
 		}
@@ -192,11 +219,7 @@ func (s *Service) ApplyRename(ctx context.Context, folders []string, progress fu
 			continue
 		}
 		done++
-		// A starred copy stays starred under its new name.
-		if r.NewFolder != r.Folder {
-			s.DB.Exec(ctx, "UPDATE books SET favorite_ref = ? WHERE favorite_ref = ?", r.NewFolder, r.Folder)
-		}
-		s.Log.Info("renamed", "from", r.Folder, "to", r.NewFolder, "file", r.NewFile)
+		s.Log.Info("renamed", "from", r.Folder, "to", r.NewFolder, "file", r.NewFile, "album", r.NewAlbum)
 	}
 	if done > 0 && s.OnChanged != nil {
 		s.OnChanged(context.WithoutCancel(ctx))
@@ -329,9 +352,10 @@ var reVersionSuffix = regexp.MustCompile(`^(.+) \(([^()]+)\)$`)
 // dropVersionName runs after copies of a book are deleted (gone: their
 // folders). Once one copy is left, it no longer needs its version's name:
 // "Book 1 - Holes (Kerry Beyer)" becomes "Book 1 - Holes", as Preview
-// Rename would have it. Only a suffix naming that copy's own narrator (or
-// "Version N") is dropped, never one that's part of the title ("(Full-Cast
-// Edition)"); a folder already there by the plain name stops it.
+// Rename would have it, and its album tag goes back to the title. Only a
+// suffix naming that copy's own narrator (or "Version N") is dropped, never
+// one that's part of the title ("(Full-Cast Edition)"); a folder already
+// there by the plain name stops it.
 func (s *Service) dropVersionName(ctx context.Context, bookID int64, gone ...string) {
 	if bookID == 0 {
 		return
@@ -359,8 +383,7 @@ func (s *Service) dropVersionName(ctx context.Context, bookID int64, gone ...str
 	if m == nil || reOtherVersion.MatchString(leaf) {
 		return
 	}
-	label := work.Normalize(m[2])
-	if !strings.HasPrefix(label, "version ") && (c.narrator == "" || (label != work.Normalize(c.narrator) && lastWord(label) != lastWord(work.Normalize(c.narrator)))) {
+	if !process.IsVersionLabel(m[2], c.narrator) {
 		return
 	}
 	media := s.MediaDir()
@@ -374,5 +397,10 @@ func (s *Service) dropVersionName(ctx context.Context, bookID int64, gone ...str
 	}
 	s.DB.Exec(ctx, "UPDATE library_items SET ref = ? WHERE source = 'disk' AND ref = ?", target, c.ref)
 	s.DB.Exec(ctx, "UPDATE books SET favorite_ref = ? WHERE favorite_ref = ?", target, c.ref)
+	if f := singleAudio(filepath.Join(media, target)); f != "" {
+		if _, err := process.SyncAlbum(filepath.Join(media, target, f)); err != nil {
+			s.Log.Warn("couldn't set the last copy's album tag", "folder", target, "err", err)
+		}
+	}
 	s.Log.Info("renamed the last copy left", "from", c.ref, "to", target)
 }

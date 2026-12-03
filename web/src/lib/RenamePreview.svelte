@@ -78,7 +78,7 @@
       <div class="min-w-0 flex-1">
         <h2 id="rename-title" class="text-lg font-semibold">Preview Rename</h2>
         <p class="mt-1 text-sm text-ink-2">
-          Folders and files that don't follow Llibro's layout:
+          Folders, files and album tags that don't follow Llibro's layout:
           <span class="path text-ink">Author/Series/Book N - Title/Title.m4b</span>.
         </p>
       </div>
@@ -130,6 +130,10 @@
                   {#if r.newFile && !res?.ok}
                     <span class="path mt-1 block text-xs text-ink-3"><span class="text-bad/90 line-through decoration-1">{r.file}</span></span>
                     <span class="path block text-xs text-ok">{r.newFile}</span>
+                  {/if}
+                  {#if r.newAlbum && !res?.ok}
+                    <span class="mt-1 block text-xs text-ink-3">Album Tag: <span class="text-bad/90 line-through decoration-1">{r.album || "None"}</span></span>
+                    <span class="block text-xs text-ok">{r.newAlbum}</span>
                   {/if}
                   {#if r.blocked}<span class="mt-1 block text-xs text-warn">{r.blocked}</span>{/if}
                   {#if res?.error}<span class="mt-1 block text-xs text-bad">{res.error}</span>{/if}

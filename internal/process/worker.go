@@ -156,6 +156,13 @@ func (w *Worker) Process(ctx context.Context, r requests.Request) error {
 	}
 
 	meta := w.metaFor(ctx, r)
+	// Another narration of a book you have: this copy and the one you have
+	// are each named for their narrator, folder and album tag (version.go).
+	var ver versionPlan
+	if r.AddVersion && len(meta.Narrators) > 0 {
+		ver = w.planVersion(ctx, r.BookID, meta.Narrators[0])
+		meta.Album = AlbumWith(meta.Title, ver.label)
+	}
 	work := filepath.Join(w.WorkDir(), "request-"+strconv.FormatInt(r.ID, 10))
 	os.RemoveAll(work)
 	if err := os.MkdirAll(work, 0o755); err != nil {
@@ -246,16 +253,16 @@ func (w *Worker) Process(ctx context.Context, r requests.Request) error {
 		// Another narration of a book you have: its own folder, named for
 		// the narrator, beside the copy you have (where Preview Rename
 		// puts versions), not under the edition's own title and series.
-		if main := w.mainCopy(ctx, r.BookID); main != "" {
-			folder = main
+		if ver.main != "" {
+			folder = ver.base
 			// And its file named like the main copy's (the book's title,
 			// as Preview Rename names every copy), not the edition's own
 			// ("… (Narrated by Stephen Fry)").
-			if f := onlyAudio(filepath.Join(media, main)); f != "" {
+			if f := onlyAudio(filepath.Join(media, ver.main)); f != "" {
 				name = strings.TrimSuffix(f, filepath.Ext(f)) + ".m4b"
 			}
 		}
-		folder += " (" + safe(meta.Narrators[0]) + ")"
+		folder = Labelled(folder, ver.label)
 	}
 	dest := filepath.Join(media, folder)
 	final, err := Place(out, plan.Cover, meta, plan.Chapters, dest, name)
@@ -264,6 +271,14 @@ func (w *Worker) Process(ctx context.Context, r requests.Request) error {
 	}
 	if err != nil {
 		return err
+	}
+	if wrong {
+		// Kept aside: tagged apart from the book's other copies too.
+		if _, err := SyncAlbum(final); err != nil {
+			w.Log.Warn("couldn't set a kept-aside copy's album tag", "file", final, "err", err)
+		}
+	} else if ver.mainLabel != "" {
+		w.labelMainCopy(ctx, ver.main, ver.mainLabel)
 	}
 	relPath, _ := filepath.Rel(media, final)
 	w.Log.Info("added to library", "book", r.Title, "file", relPath, "chapters", len(plan.Chapters),
@@ -446,14 +461,65 @@ func (w *Worker) removeSeeded(ctx context.Context) {
 	}
 }
 
-// mainCopy is the folder of a book's main copy in the library: the starred
-// one, or else the first. "" if it has none.
-func (w *Worker) mainCopy(ctx context.Context, bookID int64) string {
-	var ref string
-	w.Requests.DB.QueryRow(ctx, `SELECT COALESCE((SELECT li.ref FROM library_items li JOIN books b ON b.id = li.book_id
+// mainCopy is the folder of a book's main copy in the library (the starred
+// one, or else the first) and its narrator. "" if it has none.
+func (w *Worker) mainCopy(ctx context.Context, bookID int64) (ref, narrator string) {
+	w.Requests.DB.QueryRow(ctx, `SELECT li.ref, CASE WHEN li.edition_narrator <> '' AND li.edition_match IN ('verified', 'mislabelled') THEN li.edition_narrator ELSE li.narrator END
+		FROM library_items li JOIN books b ON b.id = li.book_id
 		WHERE li.book_id = ? AND li.source = 'disk' AND li.audio_files > 0
-		ORDER BY CASE WHEN li.ref = b.favorite_ref THEN 0 ELSE 1 END, li.id LIMIT 1), '')`, bookID).Scan(&ref)
-	return reOtherVersion.ReplaceAllString(ref, "")
+		ORDER BY CASE WHEN li.ref = b.favorite_ref THEN 0 ELSE 1 END, li.id LIMIT 1`, bookID).Scan(&ref, &narrator)
+	return ref, narrator
+}
+
+// versionPlan is where another narration of a book goes, beside the copy
+// you have.
+type versionPlan struct {
+	base      string // the book's plain folder ("" = no copy in the library)
+	label     string // the new copy's label: its narrator, or "Version N"
+	main      string // the copy you have: its folder
+	mainLabel string // its label, once the new one is in ("" = it has one)
+}
+
+func (w *Worker) planVersion(ctx context.Context, bookID int64, narrator string) versionPlan {
+	ref, mainNarr := w.mainCopy(ctx, bookID)
+	if ref == "" {
+		return versionPlan{label: narrator}
+	}
+	labels := VersionLabels([]string{mainNarr, narrator})
+	p := versionPlan{label: labels[1], main: ref}
+	if note := reOtherVersion.FindString(ref); note != "" {
+		p.base = strings.TrimSuffix(ref, note) // kept aside: not renamed
+		return p
+	}
+	var had string
+	p.base, had = SplitLabel(ref, mainNarr)
+	if had == "" {
+		p.mainLabel = labels[0]
+	}
+	return p
+}
+
+// labelMainCopy names the copy you had for its narrator, now that the book
+// has another: its folder, and its file's album tag.
+func (w *Worker) labelMainCopy(ctx context.Context, ref, label string) {
+	media := w.MediaDir()
+	to := Labelled(ref, label)
+	if _, err := os.Lstat(filepath.Join(media, to)); err == nil {
+		w.Log.Warn("couldn't name the copy you had for its narrator: the folder exists", "folder", to)
+		return
+	}
+	if err := os.Rename(filepath.Join(media, ref), filepath.Join(media, to)); err != nil {
+		w.Log.Warn("couldn't name the copy you had for its narrator", "folder", ref, "err", err)
+		return
+	}
+	w.Requests.DB.Exec(ctx, "UPDATE library_items SET ref = ? WHERE source = 'disk' AND ref = ?", to, ref)
+	w.Requests.DB.Exec(ctx, "UPDATE books SET favorite_ref = ? WHERE favorite_ref = ?", to, ref)
+	if f := onlyAudio(filepath.Join(media, to)); f != "" {
+		if _, err := SyncAlbum(filepath.Join(media, to, f)); err != nil {
+			w.Log.Warn("couldn't set the album tag", "file", filepath.Join(to, f), "err", err)
+		}
+	}
+	w.Log.Info("named the copy you had for its narrator", "from", ref, "to", to)
 }
 
 var reOtherVersion = regexp.MustCompile(` \(other version, [^)]*\)$`)
