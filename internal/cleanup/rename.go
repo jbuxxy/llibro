@@ -32,6 +32,7 @@ import (
 // copyRow is one library copy, with its book.
 type copyRow struct {
 	ref, title, author, series, seq, narrator, asin string
+	itemTitle                                       string // the copy's own title (its edition shows there)
 	bookID                                          int64
 	audioFiles                                      int
 	favorite                                        bool // the starred copy
@@ -55,7 +56,7 @@ var reOtherVersion = regexp.MustCompile(` \(other version, [^)]*\)$`)
 // from Llibro's layout.
 func (s *Service) PreviewRename(ctx context.Context) ([]Rename, error) {
 	media := s.MediaDir()
-	rows, err := s.DB.Query(ctx, `SELECT li.ref, li.book_id, b.title, b.author, b.series, b.series_seq, li.audio_files,
+	rows, err := s.DB.Query(ctx, `SELECT li.ref, li.book_id, b.title, b.author, b.series, b.series_seq, li.audio_files, li.title,
 		COALESCE(NULLIF(b.asin, ''), NULLIF(li.edition_asin, ''), li.asin, ''),
 		CASE WHEN li.edition_narrator <> '' AND li.edition_match IN ('verified', 'mislabelled') THEN li.edition_narrator ELSE li.narrator END,
 		CASE WHEN b.favorite_ref = li.ref THEN 1 ELSE 0 END
@@ -69,7 +70,7 @@ func (s *Service) PreviewRename(ctx context.Context) ([]Rename, error) {
 	for rows.Next() {
 		var c copyRow
 		var fav int
-		if err := rows.Scan(&c.ref, &c.bookID, &c.title, &c.author, &c.series, &c.seq, &c.audioFiles, &c.asin, &c.narrator, &fav); err != nil {
+		if err := rows.Scan(&c.ref, &c.bookID, &c.title, &c.author, &c.series, &c.seq, &c.audioFiles, &c.itemTitle, &c.asin, &c.narrator, &fav); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -124,7 +125,7 @@ func (s *Service) PreviewRename(ctx context.Context) ([]Rename, error) {
 		if len(kept) > 1 {
 			narrators := make([]string, len(kept))
 			for k, i := range kept {
-				narrators[k] = cs[i].narrator
+				narrators[k] = process.CopyLabel(cs[i].itemTitle, cs[i].ref, cs[i].narrator)
 			}
 			for k, l := range process.VersionLabels(narrators) {
 				labels[kept[k]] = l
@@ -360,16 +361,16 @@ func (s *Service) dropVersionName(ctx context.Context, bookID int64, gone ...str
 	if bookID == 0 {
 		return
 	}
-	rows, err := s.DB.Query(ctx, `SELECT ref, CASE WHEN edition_narrator <> '' AND edition_match IN ('verified', 'mislabelled') THEN edition_narrator ELSE narrator END
+	rows, err := s.DB.Query(ctx, `SELECT ref, title, CASE WHEN edition_narrator <> '' AND edition_match IN ('verified', 'mislabelled') THEN edition_narrator ELSE narrator END
 		FROM library_items WHERE source = 'disk' AND book_id = ? AND audio_files > 0`, bookID)
 	if err != nil {
 		return
 	}
-	type left struct{ ref, narrator string }
+	type left struct{ ref, title, narrator string }
 	var rest []left
 	for rows.Next() {
 		var l left
-		if rows.Scan(&l.ref, &l.narrator) == nil && !slices.Contains(gone, l.ref) {
+		if rows.Scan(&l.ref, &l.title, &l.narrator) == nil && !slices.Contains(gone, l.ref) {
 			rest = append(rest, l)
 		}
 	}
@@ -383,7 +384,7 @@ func (s *Service) dropVersionName(ctx context.Context, bookID int64, gone ...str
 	if m == nil || reOtherVersion.MatchString(leaf) {
 		return
 	}
-	if !process.IsVersionLabel(m[2], c.narrator) {
+	if !process.IsVersionLabel(m[2], process.CopyLabel(c.title, c.ref, c.narrator)) {
 		return
 	}
 	media := s.MediaDir()

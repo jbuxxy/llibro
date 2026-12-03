@@ -29,7 +29,7 @@ var reTrailingLabel = regexp.MustCompile(` \(([^()]+)\)$`)
 // or the parenthesis is part of the title ("(Full-Cast Edition)").
 func FolderLabel(title, folder string) string {
 	m := reTrailingLabel.FindStringSubmatch(filepath.Base(folder))
-	if m == nil || strings.Contains(strings.ToLower(title), strings.ToLower(m[1])) {
+	if m == nil || strings.Contains(strings.ToLower(title), strings.ToLower(m[1])) || sameEdition(title, m[1]) {
 		return ""
 	}
 	return m[1]
@@ -47,8 +47,24 @@ func SplitLabel(folder, narrator string) (base, label string) {
 	return strings.TrimSuffix(folder, m[0]), m[1]
 }
 
-// IsVersionLabel reports whether label names this narrator (in full, or by
-// surname) or is a "Version N".
+// CopyLabel is what names one copy of a book among its versions: its
+// edition ("Full Cast"), else its narrator.
+func CopyLabel(title, folder, narrator string) string {
+	if e := work.EditionLabel(work.CopyEdition(title, folder)); e != "" {
+		return e
+	}
+	return narrator
+}
+
+// sameEdition: label names an edition, and title is that edition already
+// ("… (Full-Cast Edition)" needs no "(Full Cast)" after it).
+func sameEdition(title, label string) bool {
+	e := work.Edition(work.Item{Title: label})
+	return e != "" && work.EditionLabel(e) == label && work.Edition(work.Item{Title: title}) == e
+}
+
+// IsVersionLabel reports whether label names this copy (its narrator in
+// full or by surname, or its edition: see CopyLabel) or is a "Version N".
 func IsVersionLabel(label, narrator string) bool {
 	l := work.Normalize(label)
 	if strings.HasPrefix(l, "version ") {
@@ -58,14 +74,17 @@ func IsVersionLabel(label, narrator string) bool {
 	return n != "" && (l == n || lastWordOf(l) == lastWordOf(n))
 }
 
-// VersionLabels names each copy of a book that has several: by narrator,
-// or "Version N" where the narrator isn't known or two copies share one.
+// VersionLabels names each copy of a book that has several, from what tells
+// it apart (CopyLabel: its edition or narrator), or "Version N" where that
+// isn't known or two copies share it.
 func VersionLabels(narrators []string) []string {
+	isEdition := func(s string) bool { return s != "" && work.EditionLabel(work.Edition(work.Item{Title: s})) == s }
 	out := make([]string, len(narrators))
 	for i, n := range narrators {
 		out[i] = n
 		for j, o := range narrators {
-			if n == "" || (j != i && lastWordOf(o) == lastWordOf(n)) {
+			same := work.Normalize(o) == work.Normalize(n) || (!isEdition(o) && !isEdition(n) && lastWordOf(o) == lastWordOf(n))
+			if n == "" || (j != i && same) {
 				out[i] = "Version " + strconv.Itoa(i+1)
 				break
 			}
@@ -83,7 +102,7 @@ func Labelled(folder, label string) string {
 // label, or "" (the title) when there's no label or the title already
 // names it ("… (Narrated by Stephen Fry)").
 func AlbumWith(title, label string) string {
-	if label == "" || strings.Contains(strings.ToLower(title), strings.ToLower(label)) {
+	if label == "" || strings.Contains(strings.ToLower(title), strings.ToLower(label)) || sameEdition(title, label) {
 		return ""
 	}
 	return title + " (" + label + ")"

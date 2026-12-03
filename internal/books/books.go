@@ -140,8 +140,16 @@ func (s *Store) Resolve(ctx context.Context, r Record) (int64, error) {
 				return err
 			}
 		} else {
-			id = ids[0]
-			for _, other := range ids[1:] {
+			// Several books are one (editions of it, say): keep the plain
+			// edition's, so the book is named and shown as itself, not as
+			// its full-cast production; else the oldest
+			if id, err = plainFirst(ctx, tx, ids); err != nil {
+				return err
+			}
+			for _, other := range ids {
+				if other == id {
+					continue
+				}
 				if err := merge(ctx, tx, other, id); err != nil {
 					return err
 				}
@@ -214,9 +222,30 @@ func insertBook(ctx context.Context, tx *store.Tx, r Record) (int64, error) {
 	return id, err
 }
 
-// fillGaps sets display fields the book doesn't have yet.
+// plainFirst picks the book to keep of several: the oldest plain edition,
+// else the oldest.
+func plainFirst(ctx context.Context, tx *store.Tx, ids []int64) (int64, error) {
+	in, args := store.In(ids)
+	var id int64
+	err := tx.QueryRow(ctx, "SELECT id FROM books WHERE id IN ("+in+") AND edition = '' ORDER BY id LIMIT 1", args...).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ids[0], nil
+	}
+	return id, err
+}
+
+// fillGaps sets display fields the book doesn't have yet. A book known only
+// by a production of it (full-cast, abridged) takes a plain edition's title,
+// series and cover once one comes along.
 func fillGaps(ctx context.Context, tx *store.Tx, id int64, r Record) error {
 	b := display(r)
+	if b.Edition == "" {
+		if _, err := tx.Exec(ctx, `UPDATE books SET title = ?, edition = '', series = ?, series_seq = ?,
+			asin = CASE WHEN ? <> '' THEN ? ELSE asin END, cover_url = CASE WHEN ? <> '' THEN ? ELSE cover_url END
+			WHERE id = ? AND edition <> ''`, b.Title, b.Series, b.SeriesSeq, b.ASIN, b.ASIN, b.CoverURL, b.CoverURL, id); err != nil {
+			return err
+		}
+	}
 	_, err := tx.Exec(ctx, `UPDATE books SET
 		series = CASE WHEN series = '' THEN ? ELSE series END,
 		series_seq = CASE WHEN series_seq = '' THEN ? ELSE series_seq END,
@@ -237,6 +266,12 @@ func merge(ctx context.Context, tx *store.Tx, from, into int64) error {
 		if _, err := tx.Exec(ctx, q, into, from); err != nil {
 			return err
 		}
+	}
+	// A starred copy stays starred, unless the kept book has one already
+	if _, err := tx.Exec(ctx, `UPDATE books SET favorite_ref = f.favorite_ref, favorite_cover = f.favorite_cover
+		FROM (SELECT favorite_ref, favorite_cover FROM books WHERE id = ?) f
+		WHERE books.id = ? AND books.favorite_ref = '' AND f.favorite_ref <> ''`, from, into); err != nil {
+		return err
 	}
 	for _, h := range mergeHooks {
 		if err := h(ctx, tx, from, into); err != nil {

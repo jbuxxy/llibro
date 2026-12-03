@@ -52,6 +52,7 @@ type Version struct {
 	Seconds  int    `json:"seconds,omitempty"`
 	Match    string `json:"match,omitempty"`    // verified | mislabelled | ambiguous | unmatched | noeditions | ""
 	Favorite bool   `json:"favorite,omitempty"` // starred: the book shows its cover
+	Edition  string `json:"edition,omitempty"`  // "Full Cast", "Dramatized", "Abridged"; "" for a plain narration
 }
 
 // libraryBooks lists every book that's in the library or has a request.
@@ -116,17 +117,18 @@ func (s *Server) libraryBooks(w http.ResponseWriter, r *http.Request) {
 			latest[q.BookID] = q
 		}
 	}
-	vrows, err := s.DB.Query(ctx, `SELECT book_id, ref, narrator, asin, CASE WHEN audio_sec > 0 THEN audio_sec ELSE duration_sec END,
+	vrows, err := s.DB.Query(ctx, `SELECT book_id, ref, title, narrator, asin, CASE WHEN audio_sec > 0 THEN audio_sec ELSE duration_sec END,
 		edition_asin, edition_narrator, edition_match
 		FROM library_items WHERE source = 'disk' AND audio_files > 0 AND book_id IS NOT NULL ORDER BY ref`)
 	if err == nil {
 		for vrows.Next() {
 			var id int64
 			var v Version
-			var edASIN, edNarr string
-			if vrows.Scan(&id, &v.Folder, &v.Narrator, &v.ASIN, &v.Seconds, &edASIN, &edNarr, &v.Match) != nil {
+			var edASIN, edNarr, title string
+			if vrows.Scan(&id, &v.Folder, &title, &v.Narrator, &v.ASIN, &v.Seconds, &edASIN, &edNarr, &v.Match) != nil {
 				continue
 			}
+			v.Edition = work.EditionLabel(work.CopyEdition(title, v.Folder))
 			if (v.Match == library.MatchVerified || v.Match == library.MatchMislabelled) && edNarr != "" {
 				if !strings.EqualFold(edNarr, v.Narrator) {
 					v.Label = v.Narrator

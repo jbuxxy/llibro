@@ -43,6 +43,35 @@ func TestVersionNames(t *testing.T) {
 	}
 }
 
+// A full-cast (or dramatized, abridged) copy is named for its edition.
+func TestEditionVersions(t *testing.T) {
+	hp := "J.K. Rowling/Harry Potter/Book 1 - Harry Potter and the Sorcerer's Stone, Book 1"
+	if l := CopyLabel("Harry Potter and the Sorcerer’s Stone (Full-Cast Edition)", "J.K. Rowling/Harry Potter (Full-Cast Editions)/Book 1 - x", "Hugh Laurie, Matthew Macfadyen"); l != "Full Cast" {
+		t.Errorf("CopyLabel (full cast) = %q", l)
+	}
+	if l := CopyLabel("Harry Potter and the Sorcerer's Stone, Book 1", hp, "Jim Dale"); l != "Jim Dale" {
+		t.Errorf("CopyLabel (narration) = %q", l)
+	}
+	// "Full Cast" and "Ensemble Cast" are different versions, not one surname
+	if got := VersionLabels([]string{"Ensemble Cast", "Full Cast", "Andy Serkis"}); !slices.Equal(got, []string{"Ensemble Cast", "Full Cast", "Andy Serkis"}) {
+		t.Errorf("labels: %v", got)
+	}
+	// The title says it already: the album needs no "(Full Cast)"
+	fc := "Harry Potter and the Sorcerer’s Stone (Full-Cast Edition)"
+	if a := AlbumWith(fc, "Full Cast"); a != "" {
+		t.Errorf("AlbumWith: %q", a)
+	}
+	if l := FolderLabel(fc, hp+" (Full Cast)"); l != "" {
+		t.Errorf("FolderLabel: %q", l)
+	}
+	if !IsVersionLabel("Full Cast", "Full Cast") || IsVersionLabel("Full-Cast Edition", "Various") {
+		t.Error("IsVersionLabel: a copy's edition label is its own; a title's \"(Full-Cast Edition)\" isn't")
+	}
+	if base, l := SplitLabel(hp+" (Full Cast)", "Full Cast"); base != hp || l != "Full Cast" {
+		t.Errorf("SplitLabel: %q %q", base, l)
+	}
+}
+
 // SyncAlbum changes the album tag to match the folder, and nothing else.
 func TestSyncAlbum(t *testing.T) {
 	needFFmpeg(t)
