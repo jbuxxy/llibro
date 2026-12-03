@@ -31,6 +31,25 @@ func FolderFor(m Meta) string {
 	return filepath.Join(safe(author), safe(work.ShortTitle(m.Title, "")))
 }
 
+// PreferSeries puts first the series that keep says to (stable otherwise),
+// so the folder goes by it when a book is listed in several: two reading
+// orders of Narnia, say, which Audible lists in no fixed order. FolderFor
+// takes the first numbered one.
+func PreferSeries(series []work.Series, keep func(name string) bool) []work.Series {
+	out := make([]work.Series, 0, len(series))
+	for _, s := range series {
+		if keep(s.Name) {
+			out = append(out, s)
+		}
+	}
+	for _, s := range series {
+		if !keep(s.Name) {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
 // FileName is the .m4b's name inside its folder.
 func FileName(m Meta) string {
 	s, _ := work.MainSeries(m.Title, m.Series)

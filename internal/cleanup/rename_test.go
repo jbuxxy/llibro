@@ -174,3 +174,34 @@ func TestRenameFullCastIsAVersion(t *testing.T) {
 		t.Fatalf("plan: %+v", plan)
 	}
 }
+
+// A book Audible lists in two series (Narnia's two reading orders, in no
+// fixed order) stays in the one it's filed under.
+func TestRenameKeepsASeriesItsIn(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	ref := "C. S. Lewis/The Chronicles of Narnia (Author's Preferred Order)/Book 1 - The Chronicles of Narnia Complete Audio Collection"
+	write(t, root, ref+"/The Chronicles of Narnia Complete Audio Collection.m4b", []byte("a"))
+	write(t, root, ref+"/metadata.json", meta(map[string]any{"title": "The Chronicles of Narnia Complete Audio Collection", "authors": []string{"C. S. Lewis"},
+		"series": []string{"The Chronicles of Narnia (Author's Preferred Order) #1-7"}, "asin": "0061999881"}))
+	db := storetest.DBs(t)["sqlite"]
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	scan := &library.Scanner{DB: db, Books: &books.Store{DB: db}, Root: root, Log: log}
+	if _, err := scan.Scan(ctx); err != nil {
+		t.Fatal(err)
+	}
+	s := &Service{DB: db, MediaDir: func() string { return root }, WorkDir: func() string { return t.TempDir() }, Log: log,
+		Product: func(_ context.Context, asin string) (audible.Product, error) {
+			return audible.Product{ASIN: asin, Title: "The Chronicles of Narnia Complete Audio Collection", Series: []audible.Series{
+				{Name: "The Chronicles of Narnia (Publication Order)", Sequence: "1-7"},
+				{Name: "The Chronicles of Narnia (Author's Preferred Order)", Sequence: "1-7"},
+			}}, nil
+		}}
+	plan, err := s.PreviewRename(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan) != 0 {
+		t.Fatalf("moved between its own series: %+v", plan)
+	}
+}

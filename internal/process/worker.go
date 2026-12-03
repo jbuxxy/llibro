@@ -401,6 +401,15 @@ func (w *Worker) metaFor(ctx context.Context, r requests.Request) Meta {
 		m.Authors[0] = ExistingAuthor(w.MediaDir(), m.Authors[0])
 	}
 	m.Series = audible.WorkSeries(r.Series)
+	// Listed in several series (reading orders): file it with the books of
+	// that author already in the library, in the series folder they're in
+	if len(m.Authors) > 0 && w.MediaDir != nil {
+		dir := filepath.Join(w.MediaDir(), safe(m.Authors[0]))
+		m.Series = PreferSeries(m.Series, func(name string) bool {
+			_, err := os.Stat(filepath.Join(dir, safe(name)))
+			return err == nil
+		})
+	}
 	if w.Audible != nil {
 		if p, err := w.Audible.Product(ctx, r.ASIN); err == nil {
 			m.Description, m.Publisher, m.ReleaseDate = p.Summary, p.Publisher, p.ReleaseDate
