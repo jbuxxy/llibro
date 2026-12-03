@@ -36,6 +36,18 @@ type Meta struct {
 	ASIN        string
 	ISBN        string
 	Abridged    bool
+	// Album is the album tag when it isn't the title: a copy of a book with
+	// several gets its version's label ("The Hobbit (Andy Serkis)"), see
+	// version.go.
+	Album string
+}
+
+// album is the album tag: Album, or the title.
+func (m Meta) album() string {
+	if m.Album != "" {
+		return m.Album
+	}
+	return m.Title
 }
 
 // Plan describes how a set of inputs becomes one .m4b.
@@ -474,7 +486,7 @@ func ffmetadata(m Meta, chapters []Chapter) string {
 	title := m.Title
 	author := strings.Join(m.Authors, ", ")
 	tag("title", title)
-	tag("album", title)
+	tag("album", m.album())
 	tag("artist", author)
 	tag("album_artist", author)
 	tag("composer", strings.Join(m.Narrators, ", "))

@@ -144,7 +144,7 @@ export type BookRequest = {
 }
 
 // Preview Rename: a library folder (and maybe its file) and what it'd become.
-export type RenameItem = { folder: string; newFolder: string; file?: string; newFile?: string; title: string; blocked?: string }
+export type RenameItem = { folder: string; newFolder: string; file?: string; newFile?: string; album?: string; newAlbum?: string; title: string; blocked?: string }
 
 // One book's result while a rename runs; the last line has done set.
 export type RenameEvent = { folder?: string; ok?: boolean; error?: string; done?: boolean; renamed?: number }

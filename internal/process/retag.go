@@ -44,6 +44,19 @@ var containerBoxes = map[string]bool{"moov": true, "trak": true, "mdia": true, "
 // RetagMP4 writes src to dst with m's tags and the cover image (JPEG or
 // PNG, "" for none), copying the audio unchanged.
 func RetagMP4(src, dst string, m Meta, cover string) error {
+	return rewriteMP4(src, dst, func(moov *box) error {
+		ilst, err := buildIlst(m, cover)
+		if err != nil {
+			return err
+		}
+		setTags(moov, ilst)
+		return nil
+	})
+}
+
+// rewriteMP4 writes src to dst with its moov changed by edit, copying the
+// audio unchanged.
+func rewriteMP4(src, dst string, edit func(moov *box) error) error {
 	in, err := os.Open(src)
 	if err != nil {
 		return err
@@ -96,11 +109,9 @@ func RetagMP4(src, dst string, m Meta, cover string) error {
 		return errNoRetag
 	}
 
-	ilst, err := buildIlst(m, cover)
-	if err != nil {
+	if err := edit(moov); err != nil {
 		return err
 	}
-	setTags(moov, ilst)
 
 	// Layout: ftyp, moov, then every other top-level box in its order
 	// (padding boxes dropped).
@@ -394,7 +405,7 @@ func buildIlst(m Meta, cover string) ([]byte, error) {
 	}
 	author := strings.Join(m.Authors, ", ")
 	text("\xa9nam", m.Title)
-	text("\xa9alb", m.Title)
+	text("\xa9alb", m.album())
 	text("\xa9ART", author)
 	text("aART", author)
 	text("\xa9wrt", strings.Join(m.Narrators, ", "))

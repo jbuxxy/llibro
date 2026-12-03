@@ -94,8 +94,8 @@ func TestRenameBlockedByExistingFolder(t *testing.T) {
 	}
 }
 
-// The starred copy takes the plain folder name, the other becomes a
-// version named for its narrator, and the star follows the rename.
+// Two copies of a book: each is named for its narrator, and the star
+// follows the rename.
 func TestRenameKeepsFavorite(t *testing.T) {
 	ctx := context.Background()
 	root := t.TempDir()
@@ -123,7 +123,7 @@ func TestRenameKeepsFavorite(t *testing.T) {
 	for _, r := range plan {
 		got[r.Folder] = r.NewFolder
 	}
-	if got[b] != "Andy Weir/Artemis" || got[a] != "Andy Weir/Artemis (Rosario Dawson)" {
+	if got[b] != "Andy Weir/Artemis (Wil Wheaton)" || got[a] != "Andy Weir/Artemis (Rosario Dawson)" {
 		t.Fatalf("plan: %+v", plan)
 	}
 	if n, err := s.ApplyRename(ctx, []string{a, b}, nil); err != nil || n != 2 {
@@ -131,7 +131,7 @@ func TestRenameKeepsFavorite(t *testing.T) {
 	}
 	var fav string
 	db.QueryRow(ctx, "SELECT favorite_ref FROM books").Scan(&fav)
-	if fav != "Andy Weir/Artemis" {
+	if fav != "Andy Weir/Artemis (Wil Wheaton)" {
 		t.Fatalf("favorite now %q", fav)
 	}
 }
