@@ -17,12 +17,18 @@ import (
 )
 
 type qbit struct {
-	cfg      Config
-	http     *http.Client
-	mu       sync.Mutex
-	loggedIn bool
-	catOK    bool // the category exists (checked once)
+	cfg        Config
+	http       *http.Client
+	mu         sync.Mutex
+	loggedIn   bool
+	skipOrigin bool // Referer/Origin didn't match the host qBittorrent saw
+	catOK      bool // the category exists (checked once)
 }
+
+// errCrossSite is a login rejected before credentials were checked.
+// qBittorrent 5 compares Origin/Referer to the Host it received; a reverse
+// proxy that rewrites Host makes a correct Referer look like a different site.
+var errCrossSite = errors.New("qBittorrent rejected the request before checking the password")
 
 func newQbit(c Config) *qbit {
 	jar, _ := cookiejar.New(nil)
@@ -54,16 +60,27 @@ func (q *qbit) call(ctx context.Context, method, path string, form url.Values, b
 		if ctype != "" {
 			req.Header.Set("Content-Type", ctype)
 		}
-		// qBittorrent's CSRF check wants a matching Referer/Origin.
-		req.Header.Set("Referer", q.cfg.URL)
+		q.mu.Lock()
+		skipOrigin := q.skipOrigin
+		q.mu.Unlock()
+		if !skipOrigin {
+			setOrigin(req, q.cfg.URL)
+		}
 		res, err := q.http.Do(req)
 		if err != nil {
 			return nil, fmt.Errorf("qBittorrent: %w", err)
 		}
 		b, _ := io.ReadAll(io.LimitReader(res.Body, 8<<20))
 		res.Body.Close()
-		if res.StatusCode == http.StatusForbidden && q.cfg.Username != "" && attempt == 0 {
-			continue // session expired: log in again
+		if res.StatusCode == http.StatusForbidden && attempt == 0 {
+			// Session expired, or the proxy rewrote Host so Referer no longer
+			// matches. The next try logs in again and omits Origin/Referer,
+			// which qBittorrent accepts.
+			q.mu.Lock()
+			q.skipOrigin = true
+			q.loggedIn = false
+			q.mu.Unlock()
+			continue
 		}
 		if res.StatusCode == http.StatusForbidden {
 			return nil, errors.New("qBittorrent refused the request: add a username and password, or allow this network to skip authentication")
@@ -82,21 +99,74 @@ func (q *qbit) login(ctx context.Context, force bool) error {
 	if q.loggedIn && !force {
 		return nil
 	}
+	err := q.postLogin(ctx, !q.skipOrigin)
+	if errors.Is(err, errCrossSite) && !q.skipOrigin {
+		q.skipOrigin = true
+		err = q.postLogin(ctx, false)
+	}
+	if err != nil {
+		q.loggedIn = false
+		if errors.Is(err, errCrossSite) {
+			return errors.New("qBittorrent refused the login. Check the username and password, and that this URL's host is allowed.")
+		}
+		return err
+	}
+	q.loggedIn = true
+	return nil
+}
+
+func (q *qbit) postLogin(ctx context.Context, origin bool) error {
 	form := url.Values{"username": {q.cfg.Username}, "password": {q.cfg.Password}}
-	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, q.cfg.URL+"/api/v2/auth/login", strings.NewReader(form.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, q.cfg.URL+"/api/v2/auth/login", strings.NewReader(form.Encode()))
+	if err != nil {
+		return err
+	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Referer", q.cfg.URL)
+	if origin {
+		setOrigin(req, q.cfg.URL)
+	}
 	res, err := q.http.Do(req)
 	if err != nil {
 		return fmt.Errorf("qBittorrent: %w", err)
 	}
 	b, _ := io.ReadAll(io.LimitReader(res.Body, 1024))
 	res.Body.Close()
-	if res.StatusCode != http.StatusOK || strings.TrimSpace(string(b)) != "Ok." {
-		return errors.New("qBittorrent: wrong username or password")
+	return loginError(res.StatusCode, string(b))
+}
+
+// setOrigin stamps the configured WebUI origin. qBittorrent compares it to
+// the Host header it actually received.
+func setOrigin(req *http.Request, raw string) {
+	origin := originOf(raw)
+	req.Header.Set("Origin", origin)
+	req.Header.Set("Referer", origin+"/")
+}
+
+func originOf(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return strings.TrimRight(raw, "/")
 	}
-	q.loggedIn = true
-	return nil
+	return u.Scheme + "://" + u.Host
+}
+
+func loginError(status int, body string) error {
+	b := strings.TrimSpace(body)
+	switch {
+	case status == http.StatusOK && b == "Ok.":
+		return nil
+	case b == "Fails.":
+		return errors.New("qBittorrent: wrong username or password")
+	case strings.Contains(strings.ToLower(b), "banned"):
+		return errors.New("qBittorrent: " + b)
+	case status == http.StatusForbidden:
+		return errCrossSite
+	default:
+		if b == "" {
+			b = http.StatusText(status)
+		}
+		return fmt.Errorf("qBittorrent: login failed (%s)", b)
+	}
 }
 
 func (q *qbit) Test(ctx context.Context) error {

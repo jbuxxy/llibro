@@ -121,6 +121,61 @@ func TestQbit(t *testing.T) {
 	}
 }
 
+func TestQbitLoginFallsBackWhenOriginIsRejected(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin") != "" || r.Header.Get("Referer") != ""
+		switch r.URL.Path {
+		case "/api/v2/auth/login":
+			if origin {
+				http.Error(w, "Forbidden", http.StatusForbidden)
+				return
+			}
+			r.ParseForm()
+			if r.FormValue("username") != "me" || r.FormValue("password") != "secret" {
+				w.Write([]byte("Fails."))
+				return
+			}
+			w.Write([]byte("Ok."))
+		case "/api/v2/app/version":
+			if origin {
+				http.Error(w, "Forbidden", http.StatusForbidden)
+				return
+			}
+			w.Write([]byte("v5.1.0"))
+		default:
+			if origin {
+				http.Error(w, "Forbidden", http.StatusForbidden)
+				return
+			}
+			w.Write([]byte(`{}`))
+		}
+	}))
+	defer srv.Close()
+	c, err := New(Config{Kind: "qbittorrent", URL: srv.URL, Username: "me", Password: "secret"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Test(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestQbitWrongPassword(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v2/auth/login" {
+			w.Write([]byte("Fails."))
+			return
+		}
+		http.Error(w, "nope", http.StatusForbidden)
+	}))
+	defer srv.Close()
+	c, _ := New(Config{Kind: "qbittorrent", URL: srv.URL, Username: "me", Password: "nope"})
+	err := c.Test(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "wrong username or password") {
+		t.Fatalf("got %v", err)
+	}
+}
+
 func TestInside(t *testing.T) {
 	for _, c := range []struct {
 		dir, p string
