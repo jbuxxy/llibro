@@ -304,9 +304,10 @@ func TestPlanByFilesBookFolders(t *testing.T) {
 		p.Probes = append(p.Probes, Probe{Duration: x.min * 60})
 	}
 	books := []Candidate{
+		// Audible's titles: the series name, then the book after a colon.
 		book("B1", "How to Train Your Dragon", 210, 1),
-		book("B2", "How to Be a Pirate", 174, 2),
-		book("B6", "A Hero's Guide to Deadly Dragons", 157, 6),
+		book("B2", "How to Train Your Dragon: How to Be a Pirate", 174, 2),
+		book("B6", "A How to Train Your Dragon: A Hero's Guide to Deadly Dragons", 160, 6),
 	}
 	var got []string
 	for _, s := range PlanByFiles(p, books, nil) {
