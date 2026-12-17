@@ -226,10 +226,15 @@ func PlanByFiles(p Plan, books []Candidate, lookup func(name string) []Candidate
 	}
 	var runs []run
 	offset := 0.0
+	top := bookFolders(p.Inputs)
 	for i, pr := range p.Probes {
 		name := strings.TrimSuffix(filepath.Base(p.Inputs[i]), filepath.Ext(p.Inputs[i]))
 		stem := partless(name)
-		if stem == "" {
+		if top[i] != "" {
+			// A folder per book ("2 How to Be a Pirate (2004)/CD1/01 - a1.mp3"):
+			// the folder is the book, whatever its files are called.
+			stem = partless(top[i])
+		} else if stem == "" {
 			stem = partless(filepath.Base(filepath.Dir(p.Inputs[i])) + " " + name)
 		}
 		if n := len(runs); n > 0 && runs[n-1].name == stem && stem != "" {
@@ -279,6 +284,40 @@ func PlanByFiles(p Plan, books []Candidate, lookup func(name string) []Candidate
 	return segs
 }
 
+// bookFolders gives, for each input, the folder it sits in right under the
+// download's own folder: the book's folder in a collection laid out one
+// folder per book, however deep its files are ("Book/CD1/Track 01.mp3").
+// All "" when the files don't spread over two or more such folders (disc
+// and part folders don't count).
+func bookFolders(inputs []string) []string {
+	out := make([]string, len(inputs))
+	if len(inputs) < 2 {
+		return out
+	}
+	root := filepath.Dir(inputs[0])
+	for _, in := range inputs[1:] {
+		for root != "/" && root != "." && !strings.HasPrefix(filepath.Dir(in)+string(filepath.Separator), root+string(filepath.Separator)) {
+			root = filepath.Dir(root)
+		}
+	}
+	seen := map[string]bool{}
+	for i, in := range inputs {
+		rel, err := filepath.Rel(root, in)
+		if err != nil {
+			return make([]string, len(inputs))
+		}
+		// "CD1", "Disc 2": parts of one book, not books.
+		if first, _, nested := strings.Cut(rel, string(filepath.Separator)); nested && partless(first) != "" {
+			out[i] = first
+			seen[first] = true
+		}
+	}
+	if len(seen) < 2 {
+		return make([]string, len(inputs))
+	}
+	return out
+}
+
 // Part markers in a file name: "Pt 01 Of 66", "Part 3", "Disc 2", "CD1", and
 // bare track numbers.
 var rePart = regexp.MustCompile(`\b(?:pt|part|disc|disk|cd|track|chapter|ch)\s*\d+(?:\s*of\s*\d+)?\b|\b\d+\b`)
@@ -317,9 +356,13 @@ func nameSegments(points []Cut, segs []Segment) int {
 func cutsFor(p Plan) []Cut {
 	var cuts []Cut
 	offset := 0.0
+	top := bookFolders(p.Inputs)
 	for i, pr := range p.Probes {
 		name := strings.TrimSuffix(filepath.Base(p.Inputs[i]), filepath.Ext(p.Inputs[i]))
 		label := filepath.Base(filepath.Dir(p.Inputs[i])) + " " + name
+		if top[i] != "" {
+			label = top[i] + " " + label
+		}
 		// The first file's name counts too: it may name the first book.
 		cuts = append(cuts, Cut{At: offset, Label: label, File: true})
 		for _, ch := range pr.Chapters {
