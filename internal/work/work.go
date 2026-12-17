@@ -97,6 +97,9 @@ var (
 func Keys(it Item) []string {
 	author := PrimaryAuthor(it.Authors)
 	title, num := TitleKey(it.Title, it.Subtitle)
+	if t := seriesPrefixed(it); t != "" {
+		title = t
+	}
 	if author == "" || title == "" {
 		return nil
 	}
@@ -117,6 +120,31 @@ func Keys(it Item) []string {
 	keys = append(keys, t+ed)
 	slices.Sort(keys)
 	return slices.Compact(keys)
+}
+
+// seriesPrefixed is the title key of the book named after the colon in
+// "Series: Book" ("How to Train Your Dragon: How to Be a Pirate"), "" for
+// any other title. Before the colon is only the series' name, which every
+// book in it shares: keyed by that, all the books were one. A volume number
+// after the colon ("Emma M. Lion: Vol. 5") is left to TitleKey.
+func seriesPrefixed(it Item) string {
+	main, after, ok := strings.Cut(it.Title, ":")
+	if !ok {
+		return ""
+	}
+	if _, num := TitleKey(it.Title, it.Subtitle); num != "" {
+		return ""
+	}
+	m := stripArticle(Normalize(stripBrackets(main)))
+	for _, s := range it.Series {
+		if stripArticle(Normalize(stripBrackets(s.Name))) == m {
+			if core, num := TitleKey(after, ""); core != "" && num == "" {
+				return core
+			}
+			return ""
+		}
+	}
+	return ""
 }
 
 // PrimaryAuthor normalizes the first real author: translators, editors and

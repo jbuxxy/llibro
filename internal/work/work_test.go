@@ -62,6 +62,11 @@ func TestSameBook(t *testing.T) {
 			Item{Title: "The Hobbit", Authors: []string{"J.R.R. Tolkien"}},
 		},
 		{
+			"Audible's \"Series: Book\" title vs the book's own name",
+			Item{Title: "How to Train Your Dragon: How to Be a Pirate", Authors: []string{"Cressida Cowell"}, Series: []Series{{"How to Train Your Dragon", "2"}}},
+			Item{Title: "How to Be a Pirate", Authors: []string{"Cressida Cowell"}},
+		},
+		{
 			"a full-cast production is a version of the book",
 			Item{Title: "Harry Potter and the Deathly Hallows (Full-Cast Edition)", Authors: []string{"J.K. Rowling"}, Series: []Series{{"Harry Potter (Full-Cast Editions)", "7"}}},
 			Item{Title: "Harry Potter and the Deathly Hallows, Book 7", Authors: []string{"J.K. Rowling"}, Series: []Series{{"Harry Potter", "7"}}},
@@ -99,6 +104,16 @@ func TestDifferentBooks(t *testing.T) {
 			"same title, different author",
 			Item{Title: "Odyssey", Authors: []string{"Stephen Fry"}},
 			Item{Title: "The Odyssey", Authors: []string{"Homer"}},
+		},
+		{
+			"How to Train Your Dragon 1 vs 2 (Audible's \"Series: Book\" titles)",
+			Item{Title: "How to Train Your Dragon", Authors: []string{"Cressida Cowell"}, Series: []Series{{"How to Train Your Dragon", "1"}}},
+			Item{Title: "How to Train Your Dragon: How to Be a Pirate", Authors: []string{"Cressida Cowell"}, Series: []Series{{"How to Train Your Dragon", "2"}}},
+		},
+		{
+			"How to Train Your Dragon 2 vs 3, no sequence",
+			Item{Title: "How to Train Your Dragon: How to Be a Pirate", Authors: []string{"Cressida Cowell"}, Series: []Series{{"How to Train Your Dragon", ""}}},
+			Item{Title: "A How to Train Your Dragon: A Hero's Guide to Deadly Dragons", Authors: []string{"Cressida Cowell"}, Series: []Series{{"How to Train Your Dragon", ""}}},
 		},
 		{
 			"DCC book 1 vs book 2",
