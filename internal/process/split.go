@@ -254,9 +254,9 @@ func PlanByFiles(p Plan, books []Candidate, lookup func(name string) []Candidate
 		label := " " + r.name + " "
 		best, bestKey, bestD := -1, 0, math.Inf(1)
 		for j, b := range books {
-			key, _ := work.TitleKey(b.Product.Title, "")
+			key := namedKey(label, b.Product.Title)
 			d := math.Abs((r.end - r.start) - b.seconds())
-			if key == "" || used[b.Product.ASIN] || b.seconds() <= 0 || d > splitTolerance(b.seconds()) || !strings.Contains(label, " "+key+" ") {
+			if key == "" || used[b.Product.ASIN] || b.seconds() <= 0 || d > splitTolerance(b.seconds()) {
 				continue
 			}
 			if n := len(strings.Fields(key)); n > bestKey || (n == bestKey && d < bestD) {
@@ -282,6 +282,26 @@ func PlanByFiles(p Plan, books []Candidate, lookup func(name string) []Candidate
 		return nil
 	}
 	return segs
+}
+
+// namedKey is the part of title that label names, "" when it names none:
+// the title's core, or what follows its colon. Audible files a series' books
+// as "How to Train Your Dragon: How to Be a Pirate", whose core is the
+// series name every book shares; a folder names the book after the colon.
+func namedKey(label, title string) string {
+	best := ""
+	core, _ := work.TitleKey(title, "")
+	keys := []string{core}
+	if _, after, ok := strings.Cut(title, ":"); ok {
+		k, _ := work.TitleKey(after, "")
+		keys = append(keys, k)
+	}
+	for _, k := range keys {
+		if k != "" && len(k) > len(best) && strings.Contains(label, " "+k+" ") {
+			best = k
+		}
+	}
+	return best
 }
 
 // bookFolders gives, for each input, the folder it sits in right under the
