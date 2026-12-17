@@ -281,3 +281,48 @@ func TestPlanSplitFryHarryPotter(t *testing.T) {
 		t.Errorf("split into %v, want %s", got, want)
 	}
 }
+
+// A How to Train Your Dragon box set: a folder per book, CD folders inside
+// some, and files that often don't name the book ("01 - a1.mp3",
+// "1.01. CD Track 01.mp3"). The folders are the books.
+func TestPlanByFilesBookFolders(t *testing.T) {
+	type f struct {
+		path string
+		min  float64
+	}
+	files := []f{
+		{"1 How To Train Your Dragon (2003)/CD1/Cressida Cowell - How To Train Your Dragon - Track 01.mp3", 100},
+		{"1 How To Train Your Dragon (2003)/CD2/Cressida Cowell - How To Train Your Dragon - Track 01.mp3", 109},
+		{"2 How to Be a Pirate (2004)/CD1/01 - a1.mp3", 90},
+		{"2 How to Be a Pirate (2004)/CD2/02 - a2.mp3", 83},
+		{"6 A Hero's Guide to Deadly Dragons (2008)/1.01. CD Track 01.mp3", 80},
+		{"6 A Hero's Guide to Deadly Dragons (2008)/1.02. CD Track 02.mp3", 77},
+	}
+	var p Plan
+	for _, x := range files {
+		p.Inputs = append(p.Inputs, "/dl/How To Train Your Dragon by Cressida Cowell/"+x.path)
+		p.Probes = append(p.Probes, Probe{Duration: x.min * 60})
+	}
+	books := []Candidate{
+		book("B1", "How to Train Your Dragon", 210, 1),
+		book("B2", "How to Be a Pirate", 174, 2),
+		book("B6", "A Hero's Guide to Deadly Dragons", 157, 6),
+	}
+	var got []string
+	for _, s := range PlanByFiles(p, books, nil) {
+		got = append(got, s.Book.Product.ASIN)
+	}
+	if strings.Join(got, " ") != "B1 B2 B6" {
+		t.Fatalf("books: %v", got)
+	}
+}
+
+func TestBookFoldersNeedsTwoFolders(t *testing.T) {
+	flat := bookFolders([]string{"/dl/Set/a.mp3", "/dl/Set/b.mp3"})
+	one := bookFolders([]string{"/dl/Set/Book/CD1/a.mp3", "/dl/Set/Book/CD2/b.mp3"})
+	for _, got := range append(flat, one...) {
+		if got != "" {
+			t.Fatalf("want no book folders, got %q", got)
+		}
+	}
+}
