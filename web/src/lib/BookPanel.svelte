@@ -11,7 +11,21 @@
   import { landing, pop, reduced, rise } from './motion'
   import ReleaseList from './ReleaseList.svelte'
 
-  let { book, admin, onClose, onChanged, onOpen }: { book: SearchResult; admin: boolean; onClose: () => void; onChanged?: (status: SearchResult['status']) => void; onOpen?: (b: SearchResult) => void } = $props()
+  let {
+    book,
+    admin,
+    onClose,
+    onChanged,
+    onOpen,
+    onRequested,
+  }: {
+    book: SearchResult
+    admin: boolean
+    onClose: () => void
+    onChanged?: (status: SearchResult['status']) => void
+    onOpen?: (b: SearchResult) => void
+    onRequested?: (books: SearchResult[]) => void
+  } = $props()
 
   let status = $state(untrack(() => book.status)) // then tracked locally after a request
   let requestId = $state(untrack(() => book.requestId))
@@ -71,6 +85,19 @@
   })
   const left = $derived(quota && quota.limit > 0 ? Math.max(0, quota.limit - quota.used) : null)
   let requesting = $state(false)
+  // Request All Missing is running in the series strip: don't also request this book.
+  let seriesBusy = $state(false)
+  function requestedSeries(done: SearchResult[]) {
+    const mine = done.find((b) => b.asin.toUpperCase() === book.asin.toUpperCase())
+    if (mine && status === 'none') {
+      requestId = mine.requestId
+      status = mine.status === 'available' || mine.status === 'other-version' || mine.status === 'downloading' ? mine.status : 'requested'
+      if (status === 'requested') celebrate('Requested')
+      onChanged?.(status)
+    }
+    onRequested?.(done)
+    if (!admin) api.quota().then((q) => (quota = q)).catch(() => {})
+  }
   // "Requested" / "Downloading" with a drawn check, for a moment after it worked.
   let done = $state('')
   let doneTimer: ReturnType<typeof setTimeout> | undefined
@@ -267,7 +294,17 @@
     <!-- The rest of the series -->
     {#if onOpen && book.series?.find((x) => x.asin)}
       {@const sr = book.series.find((x) => x.asin)!}
-      <SeriesStrip seriesAsin={sr.asin!} name={sr.name} current={book.asin} onPick={onOpen} />
+      <SeriesStrip
+        seriesAsin={sr.asin!}
+        name={sr.name}
+        current={book.asin}
+        currentStatus={status}
+        currentRequestId={requestId}
+        requestsLeft={left}
+        onPick={onOpen}
+        onBusy={(v) => (seriesBusy = v)}
+        onRequested={requestedSeries}
+      />
     {/if}
 
     <!-- What you can do -->
@@ -299,9 +336,9 @@
           </span>
         {/if}
         {#if status === 'none'}
-          <button class="btn-primary flex-1 sm:flex-none" onclick={() => request()} disabled={requesting || left === 0}>{requesting ? 'Requesting…' : 'Request'}</button>
+          <button class="btn-primary flex-1 sm:flex-none" onclick={() => request()} disabled={requesting || seriesBusy || left === 0}>{requesting || seriesBusy ? 'Requesting…' : 'Request'}</button>
         {:else if status === 'other-version' && !admin}
-          <button class="btn-primary flex-1 sm:flex-none" onclick={() => request(true)} disabled={requesting || left === 0}>{requesting ? 'Requesting…' : 'Request This Version'}</button>
+          <button class="btn-primary flex-1 sm:flex-none" onclick={() => request(true)} disabled={requesting || seriesBusy || left === 0}>{requesting ? 'Requesting…' : 'Request This Version'}</button>
         {:else if status === 'other-version' && admin}
           <button class="btn-primary flex-1 sm:flex-none" onclick={() => replaceCopy(true)} disabled={requesting}>Add as New Version</button>
           <button class="btn-secondary flex-1 sm:flex-none" onclick={() => replaceCopy(false)} disabled={requesting}>Replace My Copy</button>

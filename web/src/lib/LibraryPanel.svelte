@@ -242,7 +242,7 @@
       </section>
     {/if}
 
-    <!-- The rest of the series: yours open here, missing ones on Discover -->
+    <!-- The rest of the series: yours open here. Missing ones can be requested together. -->
     {#if series}
       <SeriesStrip
         seriesAsin={series.asin}
@@ -252,6 +252,7 @@
           if ((b.status === 'available' || b.status === 'other-version') && b.bookId && onOpenBook) onOpenBook(b.bookId)
           else location.hash = `#/discover?asin=${encodeURIComponent(b.asin)}`
         }}
+        onRequested={() => onChanged()}
       />
     {/if}
 

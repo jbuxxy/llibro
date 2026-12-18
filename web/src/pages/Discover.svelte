@@ -51,6 +51,20 @@
     return () => clearInterval(t)
   })
 
+  // Books just requested (one, or every missing book in a series) leave the
+  // shelves when the panel closes, and show Requested if they're still on screen.
+  function markRequested(updated: SearchResult[]) {
+    if (!updated.length) return
+    const by = new Map(updated.map((b) => [b.asin.toUpperCase(), b]))
+    const apply = (b: SearchResult): SearchResult => {
+      const u = by.get(b.asin.toUpperCase())
+      return u ? { ...b, status: u.status, requestId: u.requestId ?? b.requestId } : b
+    }
+    results = results.map(apply)
+    if (shelves) shelves = shelves.map((sh) => ({ ...sh, items: sh.items.map(apply) }))
+    if (open) open = apply(open)
+  }
+
   // #/discover?asin=… (a link from another app) opens that book.
   const linked = params.get('asin')
   if (linked) {
@@ -191,6 +205,7 @@
     book={open}
     {admin}
     onOpen={(b) => (open = b)}
+    onRequested={markRequested}
     onClose={() => {
       open = null
       prune()
