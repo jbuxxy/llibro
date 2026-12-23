@@ -472,7 +472,7 @@ export const api = {
 
   me: () => call<Me>('/api/auth/me'),
   plexStart: (sameTab: boolean) =>
-    call<{ authUrl: string }>(`/api/auth/plex/start${sameTab ? '?sameTab=1' : ''}`, send('POST')),
+    call<{ authUrl: string; qrUrl: string }>(`/api/auth/plex/start${sameTab ? '?sameTab=1' : ''}`, send('POST')),
   plexPoll: () => call<PlexPoll>('/api/auth/plex/poll'),
   plexChooseServer: (machineId: string) =>
     call<{ status: 'ok'; user: User }>('/api/auth/plex/server', send('POST', { machineId })),

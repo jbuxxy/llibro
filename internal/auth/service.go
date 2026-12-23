@@ -177,7 +177,11 @@ func (s *Service) plexStart(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Query().Get("sameTab") == "1" {
 		ret = "/?plexAuthReturn=1"
 	}
-	httpx.WriteJSON(w, http.StatusOK, map[string]string{"authUrl": s.Plex.AuthURL(pin.Code, s.origin(r)+ret)})
+	// qrUrl: the same sign-in for a phone to scan while this page keeps polling.
+	httpx.WriteJSON(w, http.StatusOK, map[string]string{
+		"authUrl": s.Plex.AuthURL(pin.Code, s.origin(r)+ret),
+		"qrUrl":   s.Plex.AuthURL(pin.Code, ""),
+	})
 }
 
 func (s *Service) plexPoll(w http.ResponseWriter, r *http.Request) {

@@ -120,6 +120,8 @@ func (h *harness) plexSignIn(c *http.Client, who string) (int, map[string]any) {
 	h.plex.mu.Unlock()
 	if code, out := h.do(c, "POST", "/api/auth/plex/start", ""); code != 200 || !strings.Contains(out["authUrl"].(string), "code=abcd") {
 		h.t.Fatalf("start: %d %v", code, out)
+	} else if qr, _ := out["qrUrl"].(string); !strings.Contains(qr, "code=abcd") || strings.Contains(qr, "forwardUrl") || !strings.Contains(out["authUrl"].(string), "forwardUrl") {
+		h.t.Fatalf("the QR code is the same sign-in, without a way back: %v", out)
 	}
 	return h.do(c, "GET", "/api/auth/plex/poll", "")
 }

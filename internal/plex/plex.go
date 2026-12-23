@@ -81,13 +81,16 @@ func (c *Client) CreatePin(ctx context.Context) (Pin, error) {
 }
 
 // AuthURL is the app.plex.tv page the user signs in on; Plex sends the
-// browser to forwardURL afterwards.
+// browser to forwardURL afterwards ("": it stays on Plex, for a phone that
+// scanned the QR code).
 func (c *Client) AuthURL(code, forwardURL string) string {
 	q := url.Values{
 		"clientID":                 {clientID},
 		"code":                     {code},
 		"context[device][product]": {product},
-		"forwardUrl":               {forwardURL},
+	}
+	if forwardURL != "" {
+		q.Set("forwardUrl", forwardURL)
 	}
 	return c.AuthApp + "#?" + q.Encode()
 }
