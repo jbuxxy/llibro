@@ -73,10 +73,17 @@ type Pin struct {
 	Code string `json:"code"`
 }
 
-// CreatePin starts a sign-in.
+// CreatePin starts a sign-in with a long code, for Plex's sign-in page.
 func (c *Client) CreatePin(ctx context.Context) (Pin, error) {
 	var p Pin
 	err := c.do(ctx, http.MethodPost, "/api/v2/pins?strong=true", "", &p)
+	return p, err
+}
+
+// CreateLinkPin starts one with a 4-character code to type at plex.tv/link.
+func (c *Client) CreateLinkPin(ctx context.Context) (Pin, error) {
+	var p Pin
+	err := c.do(ctx, http.MethodPost, "/api/v2/pins", "", &p)
 	return p, err
 }
 

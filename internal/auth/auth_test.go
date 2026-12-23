@@ -25,6 +25,8 @@ import (
 type fakePlex struct {
 	mu       sync.Mutex
 	next     string
+	linkOnly bool                        // signed in by typing the code: pin 43, and pin 42 is gone
+	noLink   bool                        // plex.tv gives no short code
 	accounts map[string]plex.Account     // by token
 	servers  map[string][]map[string]any // resources by token
 }
@@ -35,7 +37,15 @@ func (f *fakePlex) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	tok := r.Header.Get("X-Plex-Token")
 	switch {
 	case r.Method == http.MethodPost && r.URL.Path == "/api/v2/pins":
-		io.WriteString(w, `{"id":42,"code":"abcd"}`)
+		if r.URL.Query().Get("strong") == "true" {
+			io.WriteString(w, `{"id":42,"code":"abcd"}`)
+		} else if f.noLink {
+			http.Error(w, "busy", http.StatusTooManyRequests)
+		} else {
+			io.WriteString(w, `{"id":43,"code":"WXYZ"}`)
+		}
+	case f.linkOnly && r.URL.Path == "/api/v2/pins/42":
+		http.NotFound(w, r)
 	case strings.HasPrefix(r.URL.Path, "/api/v2/pins/"):
 		json.NewEncoder(w).Encode(map[string]any{"authToken": f.next})
 	case r.URL.Path == "/api/v2/user":
@@ -124,6 +134,28 @@ func (h *harness) plexSignIn(c *http.Client, who string) (int, map[string]any) {
 		h.t.Fatalf("the QR code is the same sign-in, without a way back: %v", out)
 	}
 	return h.do(c, "GET", "/api/auth/plex/poll", "")
+}
+
+// The short code typed at plex.tv/link signs in as well, and sign-in still
+// works when Plex doesn't hand one out.
+func TestPlexLinkCode(t *testing.T) {
+	h := newHarness(t, storetest.DBs(t)["sqlite"])
+	h.plex.next, h.plex.linkOnly = "owner", true
+	c := h.client()
+	if code, out := h.do(c, "POST", "/api/auth/plex/start", ""); code != 200 || out["linkCode"] != "WXYZ" {
+		t.Fatalf("start: %d %v", code, out)
+	}
+	if code, out := h.do(c, "GET", "/api/auth/plex/poll", ""); code != 200 || out["status"] != "ok" {
+		t.Fatalf("typed code: %d %v", code, out)
+	}
+	h.plex.linkOnly, h.plex.noLink = false, true
+	c = h.client()
+	if code, out := h.do(c, "POST", "/api/auth/plex/start", ""); code != 200 || out["linkCode"] != "" {
+		t.Fatalf("start without a short code: %d %v", code, out)
+	}
+	if code, out := h.do(c, "GET", "/api/auth/plex/poll", ""); code != 200 || out["status"] != "ok" {
+		t.Fatalf("without a short code: %d %v", code, out)
+	}
 }
 
 func TestPlexSignIn(t *testing.T) {

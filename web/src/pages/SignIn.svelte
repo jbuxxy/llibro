@@ -11,19 +11,22 @@
   let username = $state('')
   let password = $state('')
 
-  // The sign-in on offer: one Plex code, behind both the button and the QR code.
+  // The sign-in on offer: one Plex code behind both the button and the QR code,
+  // and a short one to type at plex.tv/link.
   let offer: { authUrl: string; at: number } | null = null
   let qr = $state('')
+  let linkCode = $state('')
   let turn = 0 // a newer code, or leaving the page, ends the older poll
   $effect(() => () => void turn++)
 
   async function makeOffer(sameTab = false) {
     const mine = ++turn
     offer = null
-    qr = ''
+    qr = linkCode = ''
     const r = await api.plexStart(sameTab)
     if (mine !== turn) return r.authUrl
     offer = { authUrl: r.authUrl, at: Date.now() }
+    linkCode = r.linkCode
     poll()
     import('qrcode')
       .then((m) => m.default.toString(r.qrUrl, { type: 'svg', margin: 2 }))
@@ -79,7 +82,7 @@
       if (mine !== turn) return
       turn++
       offer = null
-      qr = ''
+      qr = linkCode = ''
       busy = false
       error = (e as Error).message
     }
@@ -215,6 +218,12 @@
                 <button class="btn-secondary" onclick={newCode}>Get a New Code</button>
               {/if}
             </div>
+            {#if linkCode}
+              <p class="text-sm text-ink-2">Or go to <a class="text-amber-brand hover:underline" href="https://plex.tv/link" target="_blank" rel="noopener">plex.tv/link</a> and enter</p>
+              <p class="flex gap-2">
+                {#each linkCode as ch}<span class="num grid h-12 w-10 place-items-center rounded-lg border border-subtle bg-elevated text-2xl font-bold">{ch}</span>{/each}
+              </p>
+            {/if}
           </div>
         </div>
       {:else}

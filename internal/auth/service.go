@@ -169,7 +169,14 @@ func (s *Service) plexStart(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteErr(w, http.StatusBadGateway, "Couldn't reach Plex")
 		return
 	}
-	s.setCookie(w, r, pinCookie, s.Box.Sign("pin", strconv.FormatInt(pin.ID, 10)), plexPath, 600)
+	ids := strconv.FormatInt(pin.ID, 10)
+	link, err := s.Plex.CreateLinkPin(ctx)
+	if err != nil {
+		s.Log.Warn("plex link code", "err", err) // the button and QR code work without it
+	} else {
+		ids += "," + strconv.FormatInt(link.ID, 10)
+	}
+	s.setCookie(w, r, pinCookie, s.Box.Sign("pin", ids), plexPath, 600)
 	// The Plex window returns to ?plexAuthWindow=1 and closes itself; the
 	// original tab is polling. Browsers without popups (cars, framed apps)
 	// send the whole tab (?sameTab=1) and resume polling on return.
@@ -178,20 +185,48 @@ func (s *Service) plexStart(w http.ResponseWriter, r *http.Request) {
 		ret = "/?plexAuthReturn=1"
 	}
 	// qrUrl: the same sign-in for a phone to scan while this page keeps polling.
+	// linkCode: another one, to type at plex.tv/link.
 	httpx.WriteJSON(w, http.StatusOK, map[string]string{
-		"authUrl": s.Plex.AuthURL(pin.Code, s.origin(r)+ret),
-		"qrUrl":   s.Plex.AuthURL(pin.Code, ""),
+		"authUrl":  s.Plex.AuthURL(pin.Code, s.origin(r)+ret),
+		"qrUrl":    s.Plex.AuthURL(pin.Code, ""),
+		"linkCode": link.Code,
 	})
+}
+
+// checkPins returns the token of the first pin someone signed in with, "" if
+// none yet. A pin that ran out doesn't spoil the other.
+func (s *Service) checkPins(ctx context.Context, ids []int64) (string, error) {
+	var last error
+	failed := 0
+	for _, id := range ids {
+		token, err := s.Plex.CheckPin(ctx, id)
+		if token != "" {
+			return token, nil
+		}
+		if err != nil {
+			last = err
+			failed++
+		}
+	}
+	if failed == len(ids) {
+		return "", last
+	}
+	return "", nil
 }
 
 func (s *Service) plexPoll(w http.ResponseWriter, r *http.Request) {
 	c, err := r.Cookie(pinCookie)
-	idText, ok := "", false
+	var pins []int64
 	if err == nil {
-		idText, ok = s.Box.Verify("pin", c.Value)
+		if ids, ok := s.Box.Verify("pin", c.Value); ok {
+			for _, t := range strings.Split(ids, ",") {
+				if id, err := strconv.ParseInt(t, 10, 64); err == nil {
+					pins = append(pins, id)
+				}
+			}
+		}
 	}
-	pinID, perr := strconv.ParseInt(idText, 10, 64)
-	if !ok || perr != nil {
+	if len(pins) == 0 {
 		httpx.WriteErr(w, http.StatusBadRequest, "No Plex sign-in in progress")
 		return
 	}
@@ -208,7 +243,7 @@ func (s *Service) plexPoll(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteErr(w, http.StatusForbidden, "Plex isn't connected to this Llibro. An admin can connect it from Settings.")
 		return
 	}
-	token, err := s.Plex.CheckPin(ctx, pinID)
+	token, err := s.checkPins(ctx, pins)
 	if err != nil {
 		httpx.WriteErr(w, http.StatusBadGateway, "Couldn't reach Plex")
 		return
