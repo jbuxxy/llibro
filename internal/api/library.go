@@ -20,6 +20,7 @@ type SearchResult struct {
 	BookID    int64  `json:"bookId,omitempty"`
 	Status    string `json:"status"`              // "available" | "other-version" | "requested" | "downloading" | "none"
 	RequestID int64  `json:"requestId,omitempty"` // the active request for this edition, if any
+	Extra     bool   `json:"extra,omitempty"`     // in a series: a box set or not out yet, so Request All Missing skips it
 }
 
 func (s *Server) search(w http.ResponseWriter, r *http.Request) {

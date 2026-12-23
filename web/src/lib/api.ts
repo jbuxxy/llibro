@@ -18,7 +18,7 @@ export type Product = {
   coverUrl?: string
 }
 
-export type SearchResult = Product & { bookId?: number; requestId?: number; status: 'available' | 'other-version' | 'requested' | 'downloading' | 'none' }
+export type SearchResult = Product & { bookId?: number; requestId?: number; extra?: boolean; status: 'available' | 'other-version' | 'requested' | 'downloading' | 'none' }
 
 export type ScanResult = { folders: number; removed: number; books: number; ms: number }
 
@@ -488,11 +488,18 @@ export const api = {
   deleteIndexer: (id: number) => call<{ ok: boolean }>(`/api/indexers/${id}`, send('DELETE')),
   testIndexer: (i: Partial<Indexer>) =>
     call<{ ok: boolean; results?: number; error?: string }>('/api/indexers/test', send('POST', i), 60000),
-  releases: (asin: string, signal?: AbortSignal, narratorOnly = false) =>
-    call<Releases>(`/api/releases/${encodeURIComponent(asin)}${narratorOnly ? '?narrator=1' : ''}`, { signal }, 240000),
+  releases: (asin: string, signal?: AbortSignal, narratorOnly = false, hint?: { title?: string; authors?: string[]; narrators?: string[] }) => {
+    const q = new URLSearchParams()
+    if (narratorOnly) q.set('narrator', '1')
+    if (hint?.title) q.set('title', hint.title)
+    for (const a of hint?.authors ?? []) q.append('author', a)
+    for (const n of hint?.narrators ?? []) q.append('readBy', n)
+    const s = q.toString()
+    return call<Releases>(`/api/releases/${encodeURIComponent(asin)}${s ? `?${s}` : ''}`, { signal }, 240000)
+  },
 
   requests: (scope: 'all' | 'mine' = 'all') => call<{ requests: BookRequest[] }>(`/api/requests?scope=${scope}`),
-  createRequest: (asin: string, opts: { replace?: boolean; version?: boolean; guid?: string; unblock?: boolean; title?: string; note?: string } = {}) =>
+  createRequest: (asin: string, opts: { replace?: boolean; version?: boolean; guid?: string; unblock?: boolean; title?: string; note?: string; bookTitle?: string; authors?: string[]; narrators?: string[] } = {}) =>
     call<BookRequest>('/api/requests', send('POST', { asin, ...opts }), 150000),
   libraryBooks: () => call<{ books: LibraryBook[] }>('/api/library/books'),
   authorImages: () => call<{ images: Record<string, string> }>('/api/library/authors'),
@@ -505,12 +512,18 @@ export const api = {
   seriesMissing: () => call<{ books: SeriesGap[] }>('/api/library/series-missing', {}, 90000),
   seriesMatch,
   setFavorite: (folder: string, favorite: boolean) => call<{ ok: boolean }>('/api/library/favorite', send('POST', { folder, favorite }), 30000),
-  series: (seriesAsin: string, signal?: AbortSignal, current?: string) =>
-    call<{ books: SearchResult[] }>(`/api/series/${encodeURIComponent(seriesAsin)}${current ? `?current=${encodeURIComponent(current)}` : ''}`, { signal }),
+  series: (seriesAsin: string, signal?: AbortSignal, current?: string, name?: string) => {
+    const q = new URLSearchParams()
+    if (current) q.set('current', current)
+    if (name) q.set('name', name)
+    const s = q.toString()
+    return call<{ books: SearchResult[] }>(`/api/series/${encodeURIComponent(seriesAsin)}${s ? `?${s}` : ''}`, { signal })
+  },
   summary: (asin: string, signal?: AbortSignal) => call<{ summary: string; releaseDate?: string; series?: { asin?: string; name: string; sequence?: string }[] }>(`/api/audible/${encodeURIComponent(asin)}/summary`, { signal }),
   deleteFolder: (folder: string) => call<{ ok: boolean }>('/api/library/delete', send('POST', { folder })),
   requestAction: (id: number, action: 'approve' | 'deny' | 'cancel' | 'retry', as?: 'version' | 'replace') =>
     call<BookRequest>(`/api/requests/${id}/${action}`, send('POST', as ? { as } : undefined)),
+  searchRequests: (scope: 'all' | 'mine') => call<{ searched: number }>(`/api/requests/search?scope=${scope}`, send('POST')),
   requestReleases: (id: number, signal?: AbortSignal) => call<Releases>(`/api/requests/${id}/releases`, { signal }, 240000),
   grab: (id: number, guid: string, opts: { unblock?: boolean; title?: string } = {}) =>
     call<BookRequest>(`/api/requests/${id}/grab`, send('POST', { guid, ...opts }), 150000),

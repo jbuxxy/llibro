@@ -11,12 +11,14 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/jbuxxy/llibro/internal/books"
+	"github.com/jbuxxy/llibro/internal/httpx"
 	"github.com/jbuxxy/llibro/internal/work"
 )
 
@@ -50,6 +52,7 @@ type Client struct {
 	region string
 	base   string
 	http   *http.Client
+	alt    map[string]string // tests: a region's catalog base, instead of Audible
 
 	mu    sync.Mutex
 	cache map[string]cached
@@ -86,6 +89,18 @@ func New(region string) (*Client, error) {
 // WithBaseURL points the client at a test server.
 func (c *Client) WithBaseURL(u string) *Client { c.base = strings.TrimRight(u, "/"); return c }
 
+// WithRegionBase points one sister store at a test server. The home store
+// stays on WithBaseURL.
+func (c *Client) WithRegionBase(region, u string) *Client {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.alt == nil {
+		c.alt = map[string]string{}
+	}
+	c.alt[region] = strings.TrimRight(u, "/")
+	return c
+}
+
 func (c *Client) Region() string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -109,6 +124,61 @@ func (c *Client) endpoint() (base, region string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.base, c.region
+}
+
+// stores is the home catalog, then the other stores in this language.
+// A test server standing in for the home catalog is not followed by the
+// live sisters, unless a test pointed one of them somewhere too.
+func (c *Client) stores() []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	out := []string{c.region}
+	live := strings.Contains(c.base, "://api.audible.")
+	for _, s := range Sisters(c.region) {
+		if live || c.alt[s] != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func (c *Client) baseFor(region string) string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if u := c.alt[region]; u != "" {
+		return u
+	}
+	if region == c.region {
+		return c.base
+	}
+	return "https://api.audible." + Regions[region] + "/1.0/catalog/products"
+}
+
+// eachStore tries the home catalog, then the other stores in this language
+// when the home store can't answer. "No such book" is an answer: the other
+// stores are not asked. fn reports done when this store's answer is the one
+// to keep.
+func (c *Client) eachStore(fn func(base string, home bool) (done bool, err error)) error {
+	var homeErr error
+	for i, region := range c.stores() {
+		done, err := fn(c.baseFor(region), i == 0)
+		if done {
+			return nil
+		}
+		if err != nil && !errors.Is(err, ErrNotFound) && !errors.Is(err, ErrUnavailable) {
+			return err
+		}
+		if i == 0 {
+			homeErr = err
+			if errors.Is(err, ErrNotFound) {
+				return ErrNotFound
+			}
+		}
+	}
+	if homeErr == nil {
+		return ErrUnavailable
+	}
+	return homeErr
 }
 
 // Product is one audiobook edition.
@@ -307,8 +377,14 @@ func (c *Client) searchBy(ctx context.Context, fields url.Values, limit int) ([]
 	var r struct {
 		Products []raw `json:"products"`
 	}
-	base, region := c.endpoint()
-	if err := c.get(ctx, base+"?"+v.Encode(), &r); err != nil {
+	_, region := c.endpoint()
+	if err := c.eachStore(func(base string, _ bool) (bool, error) {
+		if err := c.get(ctx, base+"?"+v.Encode(), &r); err != nil {
+			r.Products = nil
+			return false, err
+		}
+		return true, nil
+	}); err != nil {
 		return nil, err
 	}
 	// Keep the region's language; other languages only when nothing matches
@@ -333,24 +409,49 @@ func (c *Client) searchBy(ctx context.Context, fields url.Values, limit int) ([]
 		out = []Product{}
 	}
 	c.store(key, out)
+	for _, p := range out {
+		c.store("p:"+strings.ToUpper(p.ASIN), p)
+	}
 	return out, nil
 }
 
 // ErrNotFound means Audible has no such product in this region.
 var ErrNotFound = errors.New("not found on Audible")
 
-// Product looks up one edition by ASIN.
+// ErrUnavailable means the catalog could not be reached (the store answered
+// with an error, or the connection failed). The book may still be there.
+var ErrUnavailable = errors.New("audible catalog unavailable")
+
+// Product looks up one edition by ASIN. When this region's store is down,
+// the same ASIN is tried on the other stores in this language: an ISBN is
+// the same book everywhere, and a store-specific ASIN simply isn't there.
 func (c *Client) Product(ctx context.Context, asin string) (Product, error) {
 	asin = strings.ToUpper(strings.TrimSpace(asin))
 	key := "p:" + asin
 	if v, ok := c.cached(key); ok {
 		return v.(Product), nil
 	}
+	var found Product
+	err := c.eachStore(func(base string, _ bool) (bool, error) {
+		p, err := c.productAt(ctx, base, asin)
+		if err != nil {
+			return false, err
+		}
+		found = p
+		return true, nil
+	})
+	if err != nil {
+		return Product{}, err
+	}
+	c.store(key, found)
+	return found, nil
+}
+
+func (c *Client) productAt(ctx context.Context, base, asin string) (Product, error) {
 	v := url.Values{"response_groups": {responseGroups}, "image_sizes": {"500,1024"}}
 	var r struct {
 		Product raw `json:"product"`
 	}
-	base, _ := c.endpoint()
 	if err := c.get(ctx, base+"/"+url.PathEscape(asin)+"?"+v.Encode(), &r); err != nil {
 		return Product{}, err
 	}
@@ -358,9 +459,77 @@ func (c *Client) Product(ctx context.Context, asin string) (Product, error) {
 	if r.Product.Title == "" {
 		return Product{}, ErrNotFound
 	}
-	p := r.Product.product()
-	c.store(key, p)
-	return p, nil
+	return r.Product.product(), nil
+}
+
+// Match finds an edition by title and author when this region's store is
+// down and the ASIN isn't shared with the stores that are still up. The
+// caller keeps its own ASIN: the match only supplies the edition Audible
+// would have returned.
+func (c *Client) Match(ctx context.Context, title string, authors, narrators []string) (Product, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return Product{}, ErrNotFound
+	}
+	q := title
+	if len(authors) > 0 && strings.TrimSpace(authors[0]) != "" {
+		q += " " + strings.TrimSpace(authors[0])
+	}
+	ps, err := c.Search(ctx, q, 20)
+	if err != nil {
+		return Product{}, err
+	}
+	// The answer stands in for the edition that was clicked, so a near miss is
+	// worse than none: "Dune" must not become "Dune Messiah", nor the same
+	// book read by someone else.
+	var hits []Product
+	for _, p := range ps {
+		if !sameTitle(p.Title, title) ||
+			(len(authors) > 0 && !sharesName(p.Authors, authors)) ||
+			(len(narrators) > 0 && !sharesName(p.Narrators, narrators)) {
+			continue
+		}
+		hits = append(hits, p)
+	}
+	if len(hits) == 0 || (len(authors) == 0 && len(hits) != 1) {
+		return Product{}, ErrNotFound
+	}
+	sort.SliceStable(hits, func(i, j int) bool {
+		if hits[i].Abridged != hits[j].Abridged {
+			return !hits[i].Abridged
+		}
+		return hits[i].Ratings > hits[j].Ratings
+	})
+	return hits[0], nil
+}
+
+// Words stores add to a title without it being another book.
+var reTitleExtra = regexp.MustCompile(`(?i)(\s*(\((un)?abridged\)|:\s*an?\s+(novel|novella|memoir|thriller)))+\s*$`)
+
+func sameTitle(have, want string) bool {
+	h := normTitle(reTitleExtra.ReplaceAllString(have, ""))
+	return h != "" && h == normTitle(reTitleExtra.ReplaceAllString(want, ""))
+}
+
+func normTitle(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	return strings.TrimSpace(reSpace.ReplaceAllString(reNonWord.ReplaceAllString(s, " "), " "))
+}
+
+func sharesName(have, want []string) bool {
+	if len(want) == 0 {
+		return false
+	}
+	set := map[string]bool{}
+	for _, x := range have {
+		set[normTitle(x)] = true
+	}
+	for _, x := range want {
+		if set[normTitle(x)] {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Client) get(ctx context.Context, u string, out any) error {
@@ -372,15 +541,25 @@ func (c *Client) get(ctx context.Context, u string, out any) error {
 	req.Header.Set("User-Agent", "llibro")
 	res, err := c.http.Do(req)
 	if err != nil {
-		return fmt.Errorf("audible: %w", err)
+		return fmt.Errorf("%w: audible: %v", ErrUnavailable, httpx.Redact(err))
 	}
 	defer res.Body.Close()
 	if res.StatusCode == http.StatusNotFound {
 		return ErrNotFound
 	}
 	if res.StatusCode != http.StatusOK {
-		b, _ := io.ReadAll(io.LimitReader(res.Body, 300))
-		return fmt.Errorf("audible: %s %s", res.Status, strings.TrimSpace(string(b)))
+		b, _ := io.ReadAll(io.LimitReader(res.Body, 200))
+		msg := res.Status
+		snippet := strings.TrimSpace(string(b))
+		if snippet != "" && !strings.Contains(strings.ToLower(snippet), "<html") {
+			msg += " " + snippet
+		}
+		// 5xx and 429 are the store being down or refusing, not a bad ASIN.
+		// Another region's catalog may still answer.
+		if res.StatusCode >= 500 || res.StatusCode == http.StatusTooManyRequests {
+			return fmt.Errorf("%w: audible: %s", ErrUnavailable, msg)
+		}
+		return fmt.Errorf("audible: %s", msg)
 	}
 	return json.NewDecoder(io.LimitReader(res.Body, 8<<20)).Decode(out)
 }

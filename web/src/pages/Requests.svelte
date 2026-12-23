@@ -2,6 +2,7 @@
   import { ask } from '../lib/ask.svelte'
   import { untrack } from 'svelte'
   import { ago, api, bytes, type BookRequest, type Releases, type Verdict } from '../lib/api'
+  import { downloadStatus } from '../lib/status'
   import Cover from '../lib/Cover.svelte'
   import { collapse, rise, thumb } from '../lib/motion'
   import ReleaseList from '../lib/ReleaseList.svelte'
@@ -15,6 +16,7 @@
   let releases = $state<Releases | null>(null)
   let searching = $state(false)
   let grabbing = $state('')
+  let searchingAll = $state(false)
 
   async function load() {
     try {
@@ -114,6 +116,27 @@
     } catch {}
   })
   const inFilter = (r: BookRequest, f: Filter) => f === 'all' || filters.find((x) => x.id === f)!.has.includes(r.status)
+  const canSearch = (r: BookRequest) => r.status === 'waiting' || r.status === 'failed'
+  const searchable = $derived(list?.filter(canSearch).length ?? 0)
+
+  async function searchAll() {
+    if (!list || searchingAll || !searchable) return
+    const n = searchable
+    if (!(await ask(`Search all ${n} requests now? Llibro searches them one at a time.`))) return
+    const before = list
+    list = list.map((r) => (canSearch(r) ? { ...r, status: 'searching', detail: 'Searching again' } : r))
+    searchingAll = true
+    error = ''
+    try {
+      await api.searchRequests(scope)
+      await load()
+    } catch (e) {
+      list = before
+      error = (e as Error).message
+    } finally {
+      searchingAll = false
+    }
+  }
   const counts = $derived(Object.fromEntries(filters.map((f) => [f.id, list?.filter((r) => inFilter(r, f.id)).length ?? 0])) as Record<Filter, number>)
 
   // Open requests first: what needs you, then what's moving, then what's
@@ -127,30 +150,6 @@
       .map((x) => x.r),
   )
 
-  const label: Record<BookRequest['status'], string> = {
-    pending: 'Needs Approval',
-    searching: 'Searching',
-    waiting: 'Wanted',
-    downloading: 'Downloading',
-    downloaded: 'Downloaded',
-    processing: 'Adding to Library',
-    available: 'In Library',
-    failed: 'Failed',
-    cancelled: 'Cancelled',
-    denied: 'Denied',
-  }
-  const tone: Record<BookRequest['status'], string> = {
-    pending: 'text-warn bg-warn/15',
-    searching: 'text-amber-brand bg-amber-soft',
-    waiting: 'text-ink-2 bg-elevated',
-    downloading: 'text-amber-brand bg-amber-soft',
-    downloaded: 'text-amber-brand bg-amber-soft',
-    processing: 'text-amber-brand bg-amber-soft',
-    available: 'text-ok bg-ok/15',
-    failed: 'text-bad bg-bad/15',
-    cancelled: 'text-ink-3 bg-elevated',
-    denied: 'text-ink-3 bg-elevated',
-  }
 </script>
 
 {#if admin}
@@ -162,10 +161,17 @@
 {/if}
 
 {#if list?.length}
-  <div class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by status">
-    {#each filters.filter((f) => f.id === 'all' || f.id === filter || counts[f.id] > 0) as f (f.id)}
-      <button class="chip shrink-0 transition-colors" aria-pressed={filter === f.id} onclick={() => (filter = f.id)}>{f.label} <span class="num opacity-70">{counts[f.id]}</span></button>
-    {/each}
+  <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-1 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by status">
+      {#each filters.filter((f) => f.id === 'all' || f.id === filter || counts[f.id] > 0) as f (f.id)}
+        <button class="chip shrink-0 transition-colors" aria-pressed={filter === f.id} onclick={() => (filter = f.id)}>{f.label} <span class="num opacity-70">{counts[f.id]}</span></button>
+      {/each}
+    </div>
+    {#if admin && searchable > 0}
+      <button class="btn-secondary btn-sm shrink-0 self-start" disabled={searchingAll} onclick={searchAll}>
+        {searchingAll ? 'Searching…' : 'Search All'} <span class="num opacity-70">{searchable}</span>
+      </button>
+    {/if}
   </div>
 {/if}
 
@@ -186,6 +192,7 @@
     {#each shown as r, i (r.id)}
       {@const canCancel = ['pending', 'searching', 'waiting', 'downloading', 'failed'].includes(r.status) && (admin || r.status === 'pending')}
       {@const canPick = admin && !['available', 'cancelled', 'denied', 'downloaded', 'processing'].includes(r.status)}
+      {@const st = downloadStatus(r.status, r.detail ?? '', r.status === 'downloading' && r.download ? Math.round(r.download.progress * 100) : null)}
       <!-- A cancelled request closes up; a new one rises in. -->
       <article class="card overflow-hidden" style:--i={i} in:rise out:collapse>
         <div class="flex gap-4 p-4">
@@ -200,15 +207,15 @@
             <!-- Phones: the status under the title, so the title has the full width. -->
             <div class="sm:flex sm:items-start sm:gap-3">
               <h3 class="min-w-0 leading-snug font-semibold sm:flex-1">{r.title}</h3>
-              {#key r.status}
-                <span class="pill pop-in mt-1 inline-flex sm:mt-0 sm:shrink-0 {tone[r.status]}">{label[r.status]}{r.status === 'downloading' && r.download ? ` ${Math.round(r.download.progress * 100)}%` : ''}</span>
+              {#key st.text}
+                <span class="pill pop-in mt-1 inline-flex sm:mt-0 sm:shrink-0 {st.tone}">{st.text}</span>
               {/key}
             </div>
             <p class="truncate text-[0.8125rem] text-ink-2">{r.authors.join(', ')}</p>
             {#if (r.addVersion || r.replace) && r.narrators[0]}
               <p class="truncate text-xs text-ink-3">{r.replace ? 'Replacement' : 'Another Version'} · Read by {r.narrators[0]}</p>
             {/if}
-            {#if r.detail}<p class="mt-1 text-xs text-ink-3">{r.detail}</p>{/if}
+            {#if r.detail}<p class="mt-1 text-sm {st.tone.includes('text-bad') ? 'text-bad' : 'text-ink-2'}">{r.detail}</p>{/if}
             {#if r.note}
               <p class="mt-2 rounded-lg border-l-2 border-amber-brand/60 bg-elevated px-3 py-1.5 text-sm text-ink-2">
                 <span class="sr-only">Note: </span>“{r.note}”

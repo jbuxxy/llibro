@@ -5,9 +5,11 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -308,7 +310,7 @@ func (s *Server) fixMatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, "Audible lookup failed")
+		audibleFail(w, err)
 		return
 	}
 	if err := s.Cleanup.Relabel(ctx, body.Folder, p); err != nil {
@@ -379,7 +381,7 @@ func (s *Server) rightVersion(w http.ResponseWriter, r *http.Request) {
 	}
 	p, err := s.Audible.Product(ctx, asin)
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, "Audible lookup failed")
+		audibleFail(w, err)
 		return
 	}
 	req, err := s.Requests.CreateWith(ctx, p, me(r).ID, requests.CreateOpts{Approved: true, AddVersion: true})
@@ -434,7 +436,7 @@ func (s *Server) freshCopy(w http.ResponseWriter, r *http.Request) {
 	}
 	p, err := s.Audible.Product(ctx, asin)
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, "Audible lookup failed")
+		audibleFail(w, err)
 		return
 	}
 	only := copies <= 1
@@ -532,7 +534,7 @@ func (s *Server) audibleSummary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, "Audible lookup failed")
+		audibleFail(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"summary": p.Summary, "releaseDate": p.ReleaseDate, "series": p.Series})
@@ -545,9 +547,15 @@ func (s *Server) audibleSummary(w http.ResponseWriter, r *http.Request) {
 func (s *Server) seriesBooks(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
+	name := strings.TrimSpace(r.URL.Query().Get("name"))
 	ps, err := s.Audible.SeriesBooks(ctx, r.PathValue("asin"))
+	if err != nil && errors.Is(err, audible.ErrUnavailable) {
+		if name != "" {
+			ps, err = s.Audible.SeriesByName(ctx, name)
+		}
+	}
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, "Audible lookup failed")
+		audibleFail(w, err)
 		return
 	}
 	all, err := s.annotate(ctx, ps)
@@ -569,10 +577,11 @@ func (s *Server) seriesBooks(w http.ResponseWriter, r *http.Request) {
 	for _, b := range all {
 		seq := ""
 		for _, x := range b.Series {
-			if strings.EqualFold(x.ASIN, seriesASIN) {
+			if strings.EqualFold(x.ASIN, seriesASIN) || (seq == "" && name != "" && strings.EqualFold(x.Name, name)) {
 				seq = x.Sequence
 			}
 		}
+		b.Extra = isBoxSet(b.Title, seq) || b.ReleaseDate > time.Now().Format(time.DateOnly)
 		// "The Lost World: A Novel" (abridged) and "The Lost World".
 		core, _ := work.TitleKey(b.Title, "")
 		keys := []string{seq + "|" + core}
@@ -604,4 +613,44 @@ func (s *Server) seriesBooks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"books": out})
+}
+
+var reBoxSet = regexp.MustCompile(`(?i)\bbox(ed)? ?set\b|\bomnibus\b|\bbooks? \d+ ?(-|–|to|&|and) ?\d+\b`)
+
+// isBoxSet: several of a series' books sold as one ("1-3" is its place in
+// the series, or its title says so).
+func isBoxSet(title, seq string) bool {
+	return strings.ContainsAny(seq, "-–,&") || reBoxSet.MatchString(title)
+}
+
+// lookupProduct reads one edition. When this region's Audible store is down
+// and the ASIN isn't in a store that is up, title and author (from the book
+// already on screen) find the same edition there. The caller's ASIN is kept,
+// so the request stays tied to the book they clicked.
+func (s *Server) lookupProduct(ctx context.Context, asin, title string, authors, narrators []string) (audible.Product, error) {
+	p, err := s.Audible.Product(ctx, asin)
+	if err == nil || !errors.Is(err, audible.ErrUnavailable) {
+		return p, err
+	}
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return p, err
+	}
+	s.Log.Warn("audible catalog unavailable, matching by title", "asin", asin, "title", title, "err", err)
+	m, merr := s.Audible.Match(ctx, title, authors, narrators)
+	if merr != nil {
+		return p, err
+	}
+	m.ASIN = strings.ToUpper(strings.TrimSpace(asin))
+	return m, nil
+}
+
+// audibleFail answers a catalog error and logs the part Audible actually said.
+func audibleFail(w http.ResponseWriter, err error) {
+	slog.Warn("audible", "err", err)
+	if errors.Is(err, audible.ErrUnavailable) {
+		writeErr(w, http.StatusBadGateway, "Audible is unavailable right now")
+		return
+	}
+	writeErr(w, http.StatusBadGateway, "Audible lookup failed")
 }

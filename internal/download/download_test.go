@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -118,6 +119,35 @@ func TestQbit(t *testing.T) {
 	}
 	if err := c.Remove(ctx, hash, true); err != nil || !deleted {
 		t.Fatalf("remove: %v", err)
+	}
+}
+
+func TestQbitSeedWithoutLimit(t *testing.T) {
+	var got url.Values
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v2/torrents/setShareLimits" {
+			http.NotFound(w, r)
+			return
+		}
+		r.ParseForm()
+		got = r.Form
+	}))
+	defer srv.Close()
+	c, err := New(Config{Kind: "qbittorrent", URL: srv.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	q, ok := c.(interface {
+		SeedWithoutLimit(context.Context, string) error
+	})
+	if !ok {
+		t.Fatal("qBittorrent client can't lift share limits")
+	}
+	if err := q.SeedWithoutLimit(context.Background(), "abc"); err != nil {
+		t.Fatal(err)
+	}
+	if got.Get("hashes") != "abc" || got.Get("ratioLimit") != "-1" || got.Get("seedingTimeLimit") != "-1" || got.Get("inactiveSeedingTimeLimit") != "-1" || got.Get("shareLimitsMode") != "Default" {
+		t.Fatalf("share limits: %v", got)
 	}
 }
 

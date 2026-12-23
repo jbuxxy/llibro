@@ -319,8 +319,10 @@ func (w *Worker) discard(ctx context.Context, r requests.Request, d requests.Dow
 	}
 	w.Requests.MarkDownload(ctx, d.ID, download.Failed, reason)
 	if d.Protocol != "manual" {
-		if err := w.Clients.Remove(ctx, d.ClientID, d.Ref, true); err != nil {
-			w.Log.Warn("couldn't remove the download from the client", "err", err)
+		if !requests.KeepMamSeed(ctx, w.Requests, w.Clients, w.Log, d) {
+			if err := w.Clients.Remove(ctx, d.ClientID, d.Ref, true); err != nil {
+				w.Log.Warn("couldn't remove the download from the client", "err", err)
+			}
 		}
 	}
 	if w.OnRetry != nil {
@@ -347,13 +349,19 @@ func (w *Worker) removeDownload(ctx context.Context, d requests.Download) {
 		w.Requests.MarkDownload(ctx, d.ID, download.Imported, "")
 		return
 	}
+	seed := time.Duration(0)
 	if d.Protocol == "torrent" && w.SeedFor != nil {
-		if seed := w.SeedFor(); seed > 0 {
-			// Seed a while first; removeSeeded takes it out when time is up.
-			w.Requests.MarkDownload(ctx, d.ID, download.Imported, "")
-			w.Requests.SeedUntil(ctx, d.ID, time.Now().Add(seed))
-			return
-		}
+		seed = w.SeedFor()
+	}
+	// The floor for MyAnonamouse, even when the seed-time setting is shorter.
+	if d.Protocol == "torrent" && requests.IsMam(d.Indexer) {
+		seed = max(seed, requests.MamSeedFor)
+	}
+	if seed > 0 {
+		// Seed a while first; removeSeeded takes it out when time is up.
+		w.Requests.MarkDownload(ctx, d.ID, download.Imported, "")
+		w.Requests.SeedUntil(ctx, d.ID, time.Now().Add(seed))
+		return
 	}
 	if err := w.Clients.Remove(ctx, d.ClientID, d.Ref, true); err != nil {
 		w.Log.Warn("couldn't remove the finished download from the client", "err", err)

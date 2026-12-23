@@ -94,6 +94,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/settings/limits", auth.AdminOnly(s.getLimits))
 	mux.HandleFunc("PUT /api/settings/limits", auth.AdminOnly(s.putLimits))
 	mux.HandleFunc("POST /api/requests", s.createRequest)
+	mux.HandleFunc("POST /api/requests/search", auth.AdminOnly(s.searchRequests))
 	mux.HandleFunc("POST /api/requests/{id}/{action}", s.requestAction)
 	mux.HandleFunc("GET /api/requests/{id}/releases", auth.AdminOnly(s.requestReleases))
 	mux.HandleFunc("POST /api/requests/{id}/grab", auth.AdminOnly(s.grabRelease))

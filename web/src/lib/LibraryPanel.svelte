@@ -3,13 +3,13 @@
 <script lang="ts">
   import { ask } from './ask.svelte'
   import { ago, api, runtime, type BookRequest, type Decision, type LibraryBook, type Releases, type Verdict } from './api'
-  import { badge, isActive, progress, requestLabel, requestTone } from './status'
+  import { badge, downloadStatus, isActive, progress } from './status'
   import Cover from './Cover.svelte'
   import Sheet from './Sheet.svelte'
   import { collapse, landing, reduced, rise } from './motion'
   import ReleaseList from './ReleaseList.svelte'
   import FixMatch from './FixMatch.svelte'
-  import SeriesStrip from './SeriesStrip.svelte'
+  import SeriesStrip, { type SeriesState } from './SeriesStrip.svelte'
 
   let { book, admin, onClose, onChanged, onOpenBook }: { book: LibraryBook; admin: boolean; onClose: () => void; onChanged: () => void; onOpenBook?: (id: number) => void } = $props()
 
@@ -50,6 +50,11 @@
   let summary = $state('')
   let more = $state(false)
   let series = $state<{ asin: string; name: string } | null>(null)
+  let seriesState = $state<SeriesState>({ action: null, message: '', messageBad: false })
+  function setSeriesState(state: SeriesState) {
+    seriesState = state
+  }
+  const seriesButton = $derived(seriesState.action)
   // Another book opened from the series strip: start at its top.
   let shownBook = 0
   $effect(() => {
@@ -123,7 +128,7 @@
     }
     if (!book.asin) return
     if (book.inLibrary && !(await ask(`Search for a new copy of “${book.title}”? When it's in, the current copy moves to Cleanup's trash.`))) return
-    return run(() => api.createRequest(book.asin!, { replace: book.inLibrary }), book.inLibrary ? 'Searching for a replacement.' : 'Searching now.')
+    return run(() => api.createRequest(book.asin!, { replace: book.inLibrary, bookTitle: book.title, authors: book.author ? [book.author] : undefined }), book.inLibrary ? 'Searching for a replacement.' : 'Searching now.')
   }
 
   // Interactive search: list every release with its score or rejection reason.
@@ -134,7 +139,7 @@
     error = message = ''
     releases = null
     try {
-      releases = active && r ? await api.requestReleases(r.id, controller.signal) : await api.releases(book.asin!, controller.signal)
+      releases = active && r ? await api.requestReleases(r.id, controller.signal) : await api.releases(book.asin!, controller.signal, false, { title: book.title, authors: book.author ? [book.author] : undefined })
     } catch (e) {
       if ((e as Error).name !== 'AbortError') error = (e as Error).message
     } finally {
@@ -150,7 +155,7 @@
     grabFailed = null
     try {
       if (active && r) await api.grab(r.id, v.guid, { unblock, title: v.title })
-      else await api.createRequest(book.asin!, { guid: v.guid, unblock, title: v.title, replace: book.inLibrary })
+      else await api.createRequest(book.asin!, { guid: v.guid, unblock, title: v.title, replace: book.inLibrary, bookTitle: book.title, authors: book.author ? [book.author] : undefined })
       releases = null
       message = 'Downloading the release you picked.'
       onChanged()
@@ -178,7 +183,9 @@
       case 'searching':
         return 'Searching your indexers now.'
       case 'waiting':
-        return `No usable release yet. Llibro searches again ${when(q.nextSearchAt)}.`
+        // The stored sentence is the download status: the client refused it,
+        // the grab failed, or no release matched, plus when it tries again.
+        return q.detail || `No usable release yet. Llibro searches again ${when(q.nextSearchAt)}.`
       case 'downloading':
         return `Downloading${q.download?.indexer ? ` from ${q.download.indexer.replace(/\s*-\s*jackett$/i, '')}` : ''}.`
       case 'downloaded':
@@ -242,7 +249,7 @@
       </section>
     {/if}
 
-    <!-- The rest of the series: yours open here, missing ones on Discover -->
+    <!-- The rest of the series. Missing ones are requested from the action row below. -->
     {#if series}
       <SeriesStrip
         seriesAsin={series.asin}
@@ -252,6 +259,8 @@
           if ((b.status === 'available' || b.status === 'other-version') && b.bookId && onOpenBook) onOpenBook(b.bookId)
           else location.hash = `#/discover?asin=${encodeURIComponent(b.asin)}`
         }}
+        onRequested={() => onChanged()}
+        onActions={setSeriesState}
       />
     {/if}
 
@@ -306,6 +315,17 @@
             {#if canSearch && r?.status !== 'pending' && !(active && r?.status === 'searching')}
               <button class="btn-primary flex-1 sm:flex-none" disabled={busy} onclick={search}>{book.inLibrary && !active ? 'Search for Replacement' : 'Search Now'}</button>
             {/if}
+            {#if seriesButton}
+              <button
+                class="{canSearch && r?.status !== 'pending' && !(active && r?.status === 'searching') ? 'btn-secondary' : 'btn-primary'} flex-1 sm:flex-none"
+                disabled={seriesButton.disabled || busy}
+                title={seriesButton.hint}
+                aria-label={seriesButton.ariaLabel}
+                onclick={() => seriesButton?.run()}
+              >
+                {seriesButton.label}
+              </button>
+            {/if}
             {#if canSearch}
               <button class="btn-secondary flex-1 sm:flex-none" disabled={searching} onclick={interactive}>Interactive Search</button>
             {/if}
@@ -326,6 +346,7 @@
             </p>
           {/if}
         {/if}
+        {#if seriesState.message}<p in:rise={{ y: 4, duration: 200 }} class="mt-3 rounded-lg px-3 py-2 text-sm {seriesState.messageBad ? 'bg-bad/10 text-bad' : 'bg-elevated text-ink-2'}" role={seriesState.messageBad ? 'alert' : 'status'}>{seriesState.message}</p>{/if}
         {#if message}<p in:rise={{ y: 4, duration: 200 }} class="mt-3 rounded-lg bg-ok/10 px-3 py-2 text-sm text-ok" role="status">{message}</p>{/if}
         {@render note('search')}
         {#if error}<p in:rise={{ y: 4, duration: 200 }} class="mt-3 rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad" role="alert">{error}</p>{/if}
@@ -339,12 +360,22 @@
         {/if}
       </section>
     {/if}
-    {#if !admin && book.inLibrary}
+    {#if !admin && (book.inLibrary || seriesButton || seriesState.message)}
       <section class="border-t border-subtle px-5 py-4">
-        <p class="text-sm text-ink-2">
-          Want it read by someone else?
-          <a class="text-amber-brand hover:underline" href="#/discover?q={encodeURIComponent(`${book.title} ${book.author}`)}" onclick={close}>Request Another Version</a>
-        </p>
+        {#if seriesButton}
+          <div class="flex flex-wrap items-center gap-2">
+            <button class="btn-primary flex-1 sm:flex-none" disabled={seriesButton.disabled} title={seriesButton.hint} aria-label={seriesButton.ariaLabel} onclick={() => seriesButton?.run()}>
+              {seriesButton.label}
+            </button>
+          </div>
+        {/if}
+        {#if seriesState.message}<p in:rise={{ y: 4, duration: 200 }} class="{seriesButton ? 'mt-3' : ''} rounded-lg px-3 py-2 text-sm {seriesState.messageBad ? 'bg-bad/10 text-bad' : 'bg-elevated text-ink-2'}" role={seriesState.messageBad ? 'alert' : 'status'}>{seriesState.message}</p>{/if}
+        {#if book.inLibrary}
+          <p class="text-sm text-ink-2 {seriesButton || seriesState.message ? 'mt-3' : ''}">
+            Want it read by someone else?
+            <a class="text-amber-brand hover:underline" href="#/discover?q={encodeURIComponent(`${book.title} ${book.author}`)}" onclick={close}>Request Another Version</a>
+          </p>
+        {/if}
       </section>
     {/if}
 
@@ -457,10 +488,11 @@
         <ul class="space-y-2">
           {#each versionRequests as q (q.id)}
             {@const qp = progress(q)}
+            {@const st = downloadStatus(q.status, q.detail ?? '', qp)}
             <li class="rounded-lg border border-subtle p-3">
               <div class="flex items-start gap-3">
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm font-medium">Read by {narrators(q)} <span class="pill ml-1 {requestTone[q.status]}">{requestLabel[q.status]}{qp !== null ? ` ${qp}%` : ''}</span></p>
+                  <p class="text-sm font-medium">Read by {narrators(q)} <span class="pill ml-1 {st.tone}">{st.text}</span></p>
                   <p class="mt-1 text-xs text-ink-2">{story(q)}</p>
                 </div>
                 {#if admin}

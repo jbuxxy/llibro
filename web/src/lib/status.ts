@@ -37,6 +37,22 @@ export function progress(r?: BookRequest): number | null {
   return r && r.status === 'downloading' && r.download ? Math.round(r.download.progress * 100) : null
 }
 
+// The badge on a request: where the download actually is, not just "Wanted".
+// A waiting request already has the reason in its detail (the client refused
+// it, or no release matched); the list was showing the same word for all of them.
+export function downloadStatus(status: RequestStatus, detail = '', pct: number | null = null): { text: string; tone: string } {
+  if (status === 'downloading' && pct !== null) return { text: `Downloading ${pct}%`, tone: requestTone.downloading }
+  if (status === 'waiting') {
+    const d = detail.toLowerCase()
+    if (d.includes("couldn't start a download") || d.includes('qbittorrent') || d.includes('sabnzbd')) {
+      return { text: "Couldn't Download", tone: requestTone.failed }
+    }
+    if (d.includes('no suitable release')) return { text: 'No Release Yet', tone: requestTone.waiting }
+    return { text: 'Wanted', tone: requestTone.waiting }
+  }
+  return { text: requestLabel[status], tone: requestTone[status] }
+}
+
 /** The one badge a library book shows. */
 export function badge(b: LibraryBook): { text: string; tone: string } {
   if (b.decisions?.length) return { text: 'Needs Decision', tone: requestTone.pending }
@@ -49,6 +65,5 @@ export function badge(b: LibraryBook): { text: string; tone: string } {
     return { text: 'In Library', tone: requestTone.available }
   }
   if (!r) return { text: 'Missing', tone: requestTone.failed }
-  const p = progress(r)
-  return { text: p !== null ? `Downloading ${p}%` : requestLabel[r.status], tone: requestTone[r.status] }
+  return downloadStatus(r.status, r.detail ?? '', progress(r))
 }
