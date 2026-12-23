@@ -5,6 +5,7 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -148,6 +149,85 @@ func TestQbitSeedWithoutLimit(t *testing.T) {
 	}
 	if got.Get("hashes") != "abc" || got.Get("ratioLimit") != "-1" || got.Get("seedingTimeLimit") != "-1" || got.Get("inactiveSeedingTimeLimit") != "-1" || got.Get("shareLimitsMode") != "Default" {
 		t.Fatalf("share limits: %v", got)
+	}
+}
+
+// How qBittorrent answers a login, by version, and a proxy that rewrites Host.
+func TestQbitLogin(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		status int
+		body   string
+		want   string // "" = signed in
+	}{
+		{"5.1 good", 200, "Ok.", ""},
+		{"5.3 good", 204, "", ""},
+		{"5.1 wrong password", 200, "Fails.", "wrong username or password"},
+		{"5.3 wrong password", 401, "Unauthorized", "wrong username or password"},
+		{"banned", 403, "Your IP address has been banned after too many failed authentication attempts.", "has been banned"},
+		{"some other web page", 200, "<html>", "login failed (200 OK)"},
+		{"proxy down", 502, "", "login failed (502 Bad Gateway)"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Header.Get("Origin") != "" || r.Header.Get("Referer") != "" {
+					http.Error(w, "Unauthorized", http.StatusUnauthorized) // not the host it was asked for
+					return
+				}
+				if r.URL.Path == "/api/v2/auth/login" {
+					w.WriteHeader(c.status)
+					if c.body != "" {
+						w.Write([]byte(c.body))
+					}
+					return
+				}
+				w.Write([]byte(`{}`))
+			}))
+			defer srv.Close()
+			q, err := New(Config{Kind: "qbittorrent", URL: srv.URL, Username: "me", Password: "secret"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = q.Test(context.Background())
+			if (c.want == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), c.want)) {
+				t.Fatalf("got %v, want %q", err, c.want)
+			}
+		})
+	}
+}
+
+// A session that ran out while adding a torrent: the second try must send the
+// torrent again, not an empty form.
+func TestQbitAddAfterSessionExpired(t *testing.T) {
+	adds, got := 0, 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v2/auth/login":
+			w.Write([]byte("Ok."))
+		case "/api/v2/torrents/add":
+			adds++
+			if adds == 1 {
+				io.Copy(io.Discard, r.Body)
+				http.Error(w, "Forbidden", http.StatusForbidden)
+				return
+			}
+			if f, _, err := r.FormFile("torrents"); err == nil {
+				b, _ := io.ReadAll(f)
+				got = len(b)
+			}
+			w.Write([]byte("Ok."))
+		default:
+			w.Write([]byte(`{}`))
+		}
+	}))
+	defer srv.Close()
+	q, _ := New(Config{Kind: "qbittorrent", URL: srv.URL, Username: "me", Password: "secret"})
+	tor := []byte("d4:infod6:lengthi1e4:name1:a12:piece lengthi16384e6:pieces20:aaaaaaaaaaaaaaaaaaaaee")
+	if _, err := q.Add(context.Background(), Item{Torrent: tor}); err != nil {
+		t.Fatal(err)
+	}
+	if adds != 2 || got != len(tor) {
+		t.Fatalf("%d tries, %d of %d bytes on the last", adds, got, len(tor))
 	}
 }
 

@@ -32,7 +32,18 @@ func newQbit(c Config) *qbit {
 // call runs an API request, logging in first (and once more on 403) when a
 // username is configured. Without one, qBittorrent must allow this network
 // to skip authentication.
+//
+// No Referer or Origin is sent. qBittorrent compares them with the Host it
+// received, so behind a reverse proxy that rewrites Host they'd be refused
+// (401); without them it skips that check.
 func (q *qbit) call(ctx context.Context, method, path string, form url.Values, body io.Reader, ctype string) ([]byte, error) {
+	var raw []byte // kept, so the second try sends it whole
+	if body != nil {
+		var err error
+		if raw, err = io.ReadAll(body); err != nil {
+			return nil, err
+		}
+	}
 	for attempt := 0; attempt < 2; attempt++ {
 		if q.cfg.Username != "" {
 			if err := q.login(ctx, attempt > 0); err != nil {
@@ -42,7 +53,7 @@ func (q *qbit) call(ctx context.Context, method, path string, form url.Values, b
 		var rdr io.Reader
 		switch {
 		case body != nil:
-			rdr = body
+			rdr = bytes.NewReader(raw)
 		case form != nil:
 			rdr = strings.NewReader(form.Encode())
 			ctype = "application/x-www-form-urlencoded"
@@ -54,8 +65,6 @@ func (q *qbit) call(ctx context.Context, method, path string, form url.Values, b
 		if ctype != "" {
 			req.Header.Set("Content-Type", ctype)
 		}
-		// qBittorrent's CSRF check wants a matching Referer/Origin.
-		req.Header.Set("Referer", q.cfg.URL)
 		res, err := q.http.Do(req)
 		if err != nil {
 			return nil, fmt.Errorf("qBittorrent: %w", err)
@@ -83,20 +92,38 @@ func (q *qbit) login(ctx context.Context, force bool) error {
 		return nil
 	}
 	form := url.Values{"username": {q.cfg.Username}, "password": {q.cfg.Password}}
-	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, q.cfg.URL+"/api/v2/auth/login", strings.NewReader(form.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, q.cfg.URL+"/api/v2/auth/login", strings.NewReader(form.Encode()))
+	if err != nil {
+		return err
+	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Referer", q.cfg.URL)
 	res, err := q.http.Do(req)
 	if err != nil {
 		return fmt.Errorf("qBittorrent: %w", err)
 	}
 	b, _ := io.ReadAll(io.LimitReader(res.Body, 1024))
 	res.Body.Close()
-	if res.StatusCode != http.StatusOK || strings.TrimSpace(string(b)) != "Ok." {
-		return errors.New("qBittorrent: wrong username or password")
+	if err := loginError(res.StatusCode, strings.TrimSpace(string(b))); err != nil {
+		q.loggedIn = false
+		return err
 	}
 	q.loggedIn = true
 	return nil
+}
+
+// loginError reads the answer to a login. Up to 5.1 qBittorrent says 200 with
+// "Ok." or "Fails."; 5.3 says 204 or 401. Too many wrong tries is a 403 whose
+// text says so.
+func loginError(status int, body string) error {
+	switch {
+	case body == "Fails." || status == http.StatusUnauthorized:
+		return errors.New("qBittorrent: wrong username or password")
+	case status == http.StatusNoContent || (status == http.StatusOK && body == "Ok."):
+		return nil
+	case strings.Contains(strings.ToLower(body), "banned"):
+		return errors.New("qBittorrent: " + body)
+	}
+	return fmt.Errorf("qBittorrent: login failed (%d %s). Check that the address is qBittorrent's web page", status, http.StatusText(status))
 }
 
 func (q *qbit) Test(ctx context.Context) error {
