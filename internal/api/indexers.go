@@ -113,13 +113,14 @@ func targetFor(p audible.Product) indexer.Target {
 func (s *Server) releases(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Minute)
 	defer cancel()
-	p, err := s.Audible.Product(ctx, r.PathValue("asin"))
+	q := r.URL.Query()
+	p, err := s.lookupProduct(ctx, r.PathValue("asin"), q.Get("title"), q["author"], q["readBy"])
 	if errors.Is(err, audible.ErrNotFound) {
 		writeErr(w, http.StatusNotFound, "not found on Audible")
 		return
 	}
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, "Audible lookup failed")
+		audibleFail(w, err)
 		return
 	}
 	t := targetFor(p)

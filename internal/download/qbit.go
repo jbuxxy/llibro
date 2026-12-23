@@ -229,3 +229,29 @@ func (q *qbit) Remove(ctx context.Context, ref string, deleteFiles bool) error {
 	_, err := q.call(ctx, http.MethodPost, "/torrents/delete", url.Values{"hashes": {ref}, "deleteFiles": {fmt.Sprint(deleteFiles)}}, nil, "")
 	return err
 }
+
+// SeedWithoutLimit stops qBittorrent applying its global share ratio and
+// seeding-time limits to this torrent. Those limits pause a finished
+// torrent, and MyAnonamouse treats a torrent that stops seeding as a hit
+// and run. -1 means no limit.
+func (q *qbit) SeedWithoutLimit(ctx context.Context, ref string) error {
+	form := url.Values{
+		"hashes":                   {ref},
+		"ratioLimit":               {"-1"},
+		"seedingTimeLimit":         {"-1"},
+		"inactiveSeedingTimeLimit": {"-1"},
+		// qBittorrent 5.3 requires these. Default keeps its own pause action
+		// and only replaces the numeric limits.
+		"shareLimitAction": {"Default"},
+		"shareLimitsMode":  {"Default"},
+	}
+	_, err := q.call(ctx, http.MethodPost, "/torrents/setShareLimits", form, nil, "")
+	if err == nil {
+		return nil
+	}
+	// Older qBittorrent rejects the two 5.3 fields.
+	form.Del("shareLimitAction")
+	form.Del("shareLimitsMode")
+	_, err = q.call(ctx, http.MethodPost, "/torrents/setShareLimits", form, nil, "")
+	return err
+}

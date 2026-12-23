@@ -38,13 +38,16 @@ func (s *Server) listRequests(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) createRequest(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		ASIN    string `json:"asin"`
-		Replace bool   `json:"replace"` // admins: get a new copy of a book already in the library
-		Version bool   `json:"version"` // add this edition beside the copy in the library (others: an admin decides how)
-		GUID    string `json:"guid"`    // admins: grab this release (from an interactive search)
-		Unblock bool   `json:"unblock"` // admins: the release was blocklisted; allow it again
-		Title   string `json:"title"`
-		Note    string `json:"note"` // why this book or version, for the admin
+		ASIN      string   `json:"asin"`
+		Replace   bool     `json:"replace"` // admins: get a new copy of a book already in the library
+		Version   bool     `json:"version"` // add this edition beside the copy in the library (others: an admin decides how)
+		GUID      string   `json:"guid"`    // admins: grab this release (from an interactive search)
+		Unblock   bool     `json:"unblock"` // admins: the release was blocklisted; allow it again
+		Title     string   `json:"title"`
+		Note      string   `json:"note"` // why this book or version, for the admin
+		BookTitle string   `json:"bookTitle"`
+		Authors   []string `json:"authors"`
+		Narrators []string `json:"narrators"`
 	}
 	if httpx.ReadJSON(r, 8192, &body) != nil || body.ASIN == "" {
 		writeErr(w, http.StatusBadRequest, "which book?")
@@ -52,13 +55,13 @@ func (s *Server) createRequest(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
-	p, err := s.Audible.Product(ctx, body.ASIN)
+	p, err := s.lookupProduct(ctx, body.ASIN, body.BookTitle, body.Authors, body.Narrators)
 	if errors.Is(err, audible.ErrNotFound) {
 		writeErr(w, http.StatusNotFound, "not found on Audible")
 		return
 	}
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, "Audible lookup failed")
+		audibleFail(w, err)
 		return
 	}
 	u := me(r)
@@ -169,21 +172,12 @@ func (s *Server) requestAction(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, http.StatusConflict, "only waiting or failed requests can be retried")
 			return
 		}
-		if req.Status == requests.Failed {
-			// A failed request no longer holds the book's slot: make sure
-			// nobody re-requested it meanwhile.
-			if other, e := s.Requests.ActiveConflict(ctx, req.BookID, req.ASIN, req.AddVersion); e == nil && other.ID != req.ID {
-				writeErr(w, http.StatusConflict, "this book has a newer request")
-				return
-			}
+		var skipped bool
+		skipped, err = s.retryRequest(ctx, req)
+		if skipped {
+			writeErr(w, http.StatusConflict, "this book has a newer request")
+			return
 		}
-		if req.Status == requests.Failed && req.Download != nil && req.Download.Status == download.Completed {
-			// Processing failed but the download is fine: process it again.
-			err = s.Requests.SetStatus(ctx, id, requests.Downloaded, "Trying to add it to the library again")
-			s.Processor.Kick()
-			break
-		}
-		err = s.Requests.ResetForSearch(ctx, id)
 	default:
 		writeErr(w, http.StatusNotFound, "unknown action")
 		return
@@ -195,6 +189,60 @@ func (s *Server) requestAction(w http.ResponseWriter, r *http.Request) {
 	s.Worker.Kick()
 	req, _ = s.Requests.Get(ctx, id)
 	writeJSON(w, http.StatusOK, req)
+}
+
+// retryRequest queues one waiting or failed request again. A failed request
+// whose file already downloaded is processed again instead of searched for.
+// skipped means a newer request already holds the book.
+func (s *Server) retryRequest(ctx context.Context, req requests.Request) (skipped bool, err error) {
+	if req.Status == requests.Failed {
+		if other, e := s.Requests.ActiveConflict(ctx, req.BookID, req.ASIN, req.AddVersion); e == nil && other.ID != req.ID {
+			return true, nil
+		}
+	}
+	if req.Status == requests.Failed && req.Download != nil && req.Download.Status == download.Completed {
+		err = s.Requests.SetStatus(ctx, req.ID, requests.Downloaded, "Trying to add it to the library again")
+		if err == nil {
+			s.Processor.Kick()
+		}
+		return false, err
+	}
+	return false, s.Requests.ResetForSearch(ctx, req.ID)
+}
+
+// searchRequests queues every waiting or failed request in the current scope.
+// The worker searches them one at a time.
+func (s *Server) searchRequests(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	u := me(r)
+	who := int64(0)
+	if r.URL.Query().Get("scope") == "mine" {
+		who = u.ID
+	}
+	rs, err := s.Requests.List(ctx, who, 1000)
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, "database error")
+		return
+	}
+	n := 0
+	for _, req := range rs {
+		if req.Status != requests.Waiting && req.Status != requests.Failed {
+			continue
+		}
+		skipped, err := s.retryRequest(ctx, req)
+		if err != nil {
+			writeErr(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if !skipped {
+			n++
+		}
+	}
+	if n > 0 {
+		s.Worker.Kick()
+	}
+	s.Log.Info("search all", "by", u.Username, "count", n)
+	writeJSON(w, http.StatusOK, map[string]any{"searched": n})
 }
 
 func (s *Server) requestReleases(w http.ResponseWriter, r *http.Request) {

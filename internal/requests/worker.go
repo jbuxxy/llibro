@@ -208,19 +208,51 @@ func (w *Worker) searchAndGrab(ctx context.Context, r Request) {
 		w.wait(ctx, r, msg)
 		return
 	}
-	var lastErr error
-	for i, v := range acc {
-		if i >= 3 {
+	// A refused VIP torrent is that account's status, not a bad file. More
+	// [VIP] releases fail the same way, so they don't use up the three tries
+	// kept for releases from somewhere else.
+	var otherErr error
+	vipRefused := false
+	triedOther := 0
+	for _, v := range acc {
+		vip := vipTagged(v.Title)
+		if vip && vipRefused {
+			continue
+		}
+		if !vip && triedOther >= 3 {
 			break
 		}
 		if err := w.Grab(ctx, r, v.Release); err != nil {
-			lastErr = err
+			if vip && vipStatusFailure(err) {
+				vipRefused = true
+				w.Log.Info("VIP torrent refused, trying another source", "book", r.Title, "release", v.Title)
+				continue
+			}
+			otherErr = err
 			w.Log.Warn("grab failed, trying the next release", "book", r.Title, "release", v.Title, "err", err)
+			if !vip {
+				triedOther++
+			}
 			continue
 		}
 		return
 	}
-	w.wait(ctx, r, "Couldn't start a download: "+lastErr.Error())
+	if otherErr != nil {
+		w.wait(ctx, r, "Couldn't start a download: "+otherErr.Error())
+		return
+	}
+	w.wait(ctx, r, "No suitable release found yet (a VIP torrent was refused)")
+}
+
+// vipTagged is Prowlarr's mark on a MyAnonamouse torrent only VIP members can
+// download. The site answers 406, which Prowlarr turns into a 500.
+func vipTagged(title string) bool {
+	return strings.Contains(strings.ToLower(title), "[vip]")
+}
+
+func vipStatusFailure(err error) bool {
+	s := strings.ToLower(err.Error())
+	return strings.Contains(s, "fetching release:") && (strings.Contains(s, "500") || strings.Contains(s, "406"))
 }
 
 func (w *Worker) wait(ctx context.Context, r Request, why string) {
@@ -259,6 +291,18 @@ func (w *Worker) Grab(ctx context.Context, r Request, rel indexer.Release) error
 	if err != nil {
 		return err
 	}
+	// qBittorrent's own share limits pause a torrent after an hour or at
+	// ratio 1. MyAnonamouse requires each download to keep seeding, so this
+	// torrent is exempt. A failure here is logged: the grab itself worked.
+	if mamIndexer(rel.Indexer) {
+		if s, ok := client.(interface {
+			SeedWithoutLimit(context.Context, string) error
+		}); ok {
+			if err := s.SeedWithoutLimit(ctx, ref); err != nil {
+				w.Log.Warn("couldn't lift the seed limit", "book", r.Title, "err", err)
+			}
+		}
+	}
 	t := now()
 	if _, err := w.Store.DB.Exec(ctx, `INSERT INTO downloads
 		(request_id, client_id, client_ref, title, guid, info_hash, indexer, protocol, size, status, progress, last_progress_at, created_at, updated_at)
@@ -270,6 +314,37 @@ func (w *Worker) Grab(ctx context.Context, r Request, rel indexer.Release) error
 	w.Store.SetStatus(ctx, r.ID, Downloading, "Downloading from "+rel.Indexer)
 	w.Log.Info("grabbed", "book", r.Title, "release", rel.Title, "client", cfg.Name)
 	return nil
+}
+
+func mamIndexer(name string) bool {
+	n := strings.ToLower(name)
+	return strings.Contains(n, "myanonamouse") || n == "mam"
+}
+
+// mamMustSeed is a MyAnonamouse torrent that finished downloading. The
+// site counts that snatch until it has been seeded, even if Llibro cannot
+// use the files.
+func mamMustSeed(protocol, indexer, status string, progress float64) bool {
+	return protocol == "torrent" && mamIndexer(indexer) && (status == download.Completed || progress >= 1)
+}
+
+// keepMamSeed leaves a finished MyAnonamouse torrent in the client and
+// lifts qBittorrent's share limits so it can keep seeding. Reports whether
+// the torrent was kept.
+func (w *Worker) keepMamSeed(ctx context.Context, d Download) bool {
+	if !mamMustSeed(d.Protocol, d.Indexer, d.Status, d.Progress) {
+		return false
+	}
+	if c, _, err := w.Clients.Client(ctx, d.ClientID); err == nil {
+		if s, ok := c.(interface {
+			SeedWithoutLimit(context.Context, string) error
+		}); ok {
+			if err := s.SeedWithoutLimit(ctx, d.Ref); err != nil {
+				w.Log.Warn("couldn't lift the seed limit", "err", err)
+			}
+		}
+	}
+	return true
 }
 
 // RememberSearch keeps a book page's interactive search (by ASIN) for an
@@ -452,7 +527,9 @@ func (w *Worker) dropDownload(ctx context.Context, r Request, d Download, reason
 	w.Store.DB.Exec(ctx, "INSERT INTO blocklist (book_id, guid, info_hash, title, reason, created_at) VALUES (?, ?, ?, ?, ?, ?)",
 		r.BookID, guid, hash, d.Title, reason, now())
 	w.Store.MarkDownload(ctx, d.ID, download.Failed, reason)
-	if err := w.Clients.Remove(ctx, d.ClientID, d.Ref, true); err != nil {
+	if w.keepMamSeed(ctx, d) {
+		w.Log.Info("keeping MyAnonamouse torrent seeding", "book", r.Title, "release", d.Title)
+	} else if err := w.Clients.Remove(ctx, d.ClientID, d.Ref, true); err != nil {
 		w.Log.Warn("couldn't remove from download client", "err", err)
 	}
 	w.Log.Info("download dropped", "book", r.Title, "release", d.Title, "reason", reason)
@@ -477,6 +554,10 @@ func (w *Worker) Cancel(ctx context.Context, r Request) error {
 			w.Log.Warn("couldn't remove from download client", "err", err)
 		}
 		w.Store.MarkDownload(ctx, d.ID, download.Removed, "")
+	} else if d := r.Download; d != nil && w.keepMamSeed(ctx, *d) {
+		// Finished snatches still have to seed. Leave the torrent in the
+		// client; the request itself is cancelled.
+		w.Log.Info("keeping MyAnonamouse torrent seeding", "book", r.Title, "release", d.Title)
 	}
 	return w.Store.SetStatus(ctx, r.ID, Cancelled, "Cancelled")
 }

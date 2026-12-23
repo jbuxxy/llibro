@@ -50,15 +50,38 @@ func (c *Client) Similar(ctx context.Context, asin string, n int) ([]Product, er
 		"response_groups": {responseGroups},
 		"image_sizes":     {"500,1024"},
 	}
-	var r struct {
-		Products []raw `json:"similar_products"`
-	}
-	base, _ := c.endpoint()
-	if err := c.get(ctx, base+"/"+url.PathEscape(asin)+"/sims?"+v.Encode(), &r); err != nil {
+	var out []Product
+	fromHome := false
+	err := c.eachStore(func(base string, home bool) (bool, error) {
+		var r struct {
+			Products []raw `json:"similar_products"`
+		}
+		if err := c.get(ctx, base+"/"+url.PathEscape(asin)+"/sims?"+v.Encode(), &r); err != nil {
+			return false, err
+		}
+		got := c.books(r.Products)
+		// An empty list from the home store is the answer. An empty list from
+		// a sister usually means that store doesn't have this ASIN.
+		if len(got) == 0 {
+			if home {
+				out = got
+				fromHome = true
+				return true, nil
+			}
+			return false, ErrNotFound
+		}
+		out = got
+		fromHome = home
+		return true, nil
+	})
+	if err != nil {
 		return nil, err
 	}
-	out := c.books(r.Products)
-	c.storeFor(key, out, listTTL)
+	ttl := listTTL
+	if !fromHome {
+		ttl = cacheTTL
+	}
+	c.storeFor(key, out, ttl)
 	return out, nil
 }
 
@@ -75,25 +98,68 @@ func (c *Client) Products(ctx context.Context, asins []string) ([]Product, error
 			missing = append(missing, a)
 		}
 	}
-	base, _ := c.endpoint()
-	for len(missing) > 0 {
-		chunk := missing[:min(len(missing), 40)]
-		missing = missing[len(chunk):]
-		v := url.Values{"asins": {strings.Join(chunk, ",")}, "response_groups": {responseGroups}, "image_sizes": {"500,1024"}}
-		var r struct {
-			Products []raw `json:"products"`
+	// Home first. When it's down, ask the other stores and keep whatever
+	// editions they have (an ISBN is the same book; a store-specific ASIN
+	// is left out).
+	regions := c.stores()
+	var homeErr error
+	for i, region := range regions {
+		if len(missing) == 0 {
+			break
 		}
-		if err := c.get(ctx, base+"?"+v.Encode(), &r); err != nil {
-			return nil, err
-		}
-		for _, p := range r.Products {
-			if p.Title == "" || !p.isBook() {
-				continue
+		base := c.baseFor(region)
+		left := missing
+		missing = nil
+		var failed error
+		for len(left) > 0 {
+			chunk := left[:min(len(left), 40)]
+			left = left[len(chunk):]
+			v := url.Values{"asins": {strings.Join(chunk, ",")}, "response_groups": {responseGroups}, "image_sizes": {"500,1024"}}
+			var r struct {
+				Products []raw `json:"products"`
 			}
-			pr := p.product()
-			have[strings.ToUpper(pr.ASIN)] = pr
-			c.storeFor("p:"+strings.ToUpper(pr.ASIN), pr, listTTL)
+			if err := c.get(ctx, base+"?"+v.Encode(), &r); err != nil {
+				failed = err
+				left = append(chunk, left...)
+				break
+			}
+			found := map[string]bool{}
+			ttl := listTTL
+			if i > 0 {
+				ttl = cacheTTL
+			}
+			for _, p := range r.Products {
+				if p.Title == "" || !p.isBook() {
+					continue
+				}
+				pr := p.product()
+				id := strings.ToUpper(pr.ASIN)
+				have[id] = pr
+				found[id] = true
+				c.storeFor("p:"+id, pr, ttl)
+			}
+			for _, a := range chunk {
+				if !found[strings.ToUpper(a)] {
+					missing = append(missing, a)
+				}
+			}
 		}
+		if failed == nil {
+			if i == 0 {
+				break
+			}
+			continue
+		}
+		missing = append(missing, left...)
+		if i == 0 {
+			homeErr = failed
+		}
+		if !errors.Is(failed, ErrUnavailable) {
+			return nil, failed
+		}
+	}
+	if len(have) == 0 && homeErr != nil {
+		return nil, homeErr
 	}
 	out := []Product{}
 	for _, a := range asins {
@@ -110,35 +176,56 @@ func (c *Client) SeriesBooks(ctx context.Context, seriesASIN string) ([]Product,
 	if v, ok := c.cached(key); ok {
 		return v.([]Product), nil
 	}
-	var r struct {
-		Product struct {
-			Relationships []struct {
-				ASIN     string `json:"asin"`
-				To       string `json:"relationship_to_product"`
-				Type     string `json:"relationship_type"`
-				Sort     string `json:"sort"`
-				Sequence string `json:"sequence"`
-			} `json:"relationships"`
-		} `json:"product"`
+	type rel struct {
+		ASIN     string `json:"asin"`
+		To       string `json:"relationship_to_product"`
+		Type     string `json:"relationship_type"`
+		Sort     string `json:"sort"`
+		Sequence string `json:"sequence"`
 	}
-	base, _ := c.endpoint()
-	if err := c.get(ctx, base+"/"+url.PathEscape(seriesASIN)+"?response_groups=relationships", &r); err != nil {
-		return nil, err
-	}
-	type kid struct {
+	var kids []struct {
 		asin string
 		sort float64
 	}
-	var kids []kid
-	for _, rel := range r.Product.Relationships {
-		if rel.To != "child" || rel.Type != "series" {
-			continue
+	fromHome := false
+	err := c.eachStore(func(base string, home bool) (bool, error) {
+		var r struct {
+			Product struct {
+				Title         string `json:"title"`
+				Relationships []rel  `json:"relationships"`
+			} `json:"product"`
 		}
-		n, err := strconv.ParseFloat(rel.Sort, 64)
-		if err != nil {
-			n = 9999
+		if err := c.get(ctx, base+"/"+url.PathEscape(seriesASIN)+"?response_groups=product_desc,relationships", &r); err != nil {
+			return false, err
 		}
-		kids = append(kids, kid{rel.ASIN, n})
+		var got []struct {
+			asin string
+			sort float64
+		}
+		for _, rel := range r.Product.Relationships {
+			if rel.To != "child" || rel.Type != "series" {
+				continue
+			}
+			n, err := strconv.ParseFloat(rel.Sort, 64)
+			if err != nil {
+				n = 9999
+			}
+			got = append(got, struct {
+				asin string
+				sort float64
+			}{rel.ASIN, n})
+		}
+		// No title and no children: this store doesn't have the series.
+		// The home store saying that is the answer.
+		if r.Product.Title == "" && len(got) == 0 {
+			return false, ErrNotFound
+		}
+		kids = got
+		fromHome = home
+		return true, nil
+	})
+	if err != nil {
+		return nil, err
 	}
 	// Few books per series: a simple insertion sort keeps the order stable.
 	for i := 1; i < len(kids); i++ {
@@ -154,8 +241,45 @@ func (c *Client) SeriesBooks(ctx context.Context, seriesASIN string) ([]Product,
 	if err != nil {
 		return nil, err
 	}
-	c.storeFor(key, out, listTTL)
+	ttl := listTTL
+	if !fromHome {
+		ttl = cacheTTL
+	}
+	c.storeFor(key, out, ttl)
 	return out, nil
+}
+
+// SeriesByName finds a series on a store that's up, by its name, when the
+// series ASIN belongs to a store that can't be reached. Names differ by a
+// word across stores ("The Side-Step Trilogy" and the same books), so the
+// match is the series name the search results actually carry.
+func (c *Client) SeriesByName(ctx context.Context, name string) ([]Product, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil, ErrNotFound
+	}
+	ps, err := c.Search(ctx, name, 25)
+	if err != nil {
+		return nil, err
+	}
+	counts := map[string]int{}
+	best, id := 0, ""
+	for _, p := range ps {
+		for _, s := range p.Series {
+			if s.ASIN == "" || !strings.EqualFold(strings.TrimSpace(s.Name), name) {
+				continue
+			}
+			counts[s.ASIN]++
+			if counts[s.ASIN] > best {
+				best = counts[s.ASIN]
+				id = s.ASIN
+			}
+		}
+	}
+	if id == "" {
+		return nil, ErrNotFound
+	}
+	return c.SeriesBooks(ctx, id)
 }
 
 // ErrNoCharts: this region's Audible site has no bestseller chart pages

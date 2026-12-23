@@ -56,6 +56,6 @@
   <label class="switch-row">
     <span class="text-sm font-medium">Keep Seeding Torrents</span>
     <input type="checkbox" class="switch" bind:checked={keepSeeding} />
-    <span class="switch-note">Never remove finished torrents; qBittorrent's own share limits decide when they go. Overrides Seed Time.</span>
+    <span class="switch-note">Never remove finished torrents; qBittorrent's own share limits decide when they go. Overrides Seed Time. MyAnonamouse torrents are exempt from those share limits and stay seeding, including a download Llibro throws away.</span>
   </label>
 </PrefsForm>

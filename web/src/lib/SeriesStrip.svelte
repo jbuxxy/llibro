@@ -1,12 +1,29 @@
 <!-- The other books in a series, in order, each tagged: In Library, Requested,
      Downloading or Missing. The current book is marked. Tapping one hands it
-     to onPick. Request All Missing asks for every book still tagged Missing. -->
+     to onPick. When books are missing, onActions offers Request All Missing
+     so the panel can put that button with its other actions. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import { api, ApiError, type SearchResult } from './api'
   import { ask } from './ask.svelte'
   import Cover from './Cover.svelte'
   import { rise } from './motion'
+
+  // The button, drawn by the panel next to its other actions. The result
+  // sentence stays after the button goes (nothing left to request).
+  export type SeriesAction = {
+    count: number
+    label: string
+    ariaLabel: string
+    disabled: boolean
+    hint?: string
+    run: () => void
+  }
+  export type SeriesState = {
+    action: SeriesAction | null
+    message: string
+    messageBad: boolean
+  }
 
   let {
     seriesAsin,
@@ -18,6 +35,7 @@
     onPick,
     onBusy,
     onRequested,
+    onActions,
   }: {
     seriesAsin: string
     name: string
@@ -28,6 +46,7 @@
     onPick: (b: SearchResult) => void
     onBusy?: (busy: boolean) => void
     onRequested?: (books: SearchResult[]) => void
+    onActions?: (state: SeriesState) => void
   } = $props()
 
   let books = $state<SearchResult[]>([])
@@ -40,6 +59,7 @@
   let cancelled = false
   onDestroy(() => {
     cancelled = true
+    onActions?.({ action: null, message: '', messageBad: false })
   })
 
   // Through $derived: `current={book.asin}` is read via the parent's book
@@ -54,7 +74,7 @@
     messageBad = false
     const c = new AbortController()
     api
-      .series(asin, c.signal, on)
+      .series(asin, c.signal, on, name)
       .then((r) => {
         if (!cancelled) books = r.books
       })
@@ -162,7 +182,7 @@
         const b = batch[i]
         if (showing()) message = `Requesting ${i + 1} of ${n}…`
         try {
-          const r = await api.createRequest(b.asin)
+          const r = await api.createRequest(b.asin, { bookTitle: b.title, authors: b.authors, narrators: b.narrators })
           if (fresh === 0) pending = r.status === 'pending'
           fresh++
           paint({ ...b, status: 'requested', requestId: r.id })
@@ -206,30 +226,35 @@
       onBusy?.(false)
     }
   }
+
+  // The panel owns the button. This only tells it whether the action exists,
+  // and what to say under the buttons after a click.
+  $effect(() => {
+    const count = missing.length
+    const usedUp = requestsLeft === 0
+    const action: SeriesAction | null =
+      books.length > 1 && count > 0
+        ? {
+            count,
+            label: running ? 'Requesting…' : count === 1 ? 'Request Missing' : 'Request All Missing',
+            ariaLabel: `Request ${count === 1 ? 'the missing book' : `all ${count} missing books`} in ${name}`,
+            disabled: busy || usedUp,
+            hint: usedUp ? "You've used your requests" : undefined,
+            run: () => {
+              void requestMissing()
+            },
+          }
+        : null
+    onActions?.({ action, message, messageBad })
+  })
 </script>
 
 {#if books.length > 1}
   <section in:rise={{ y: 4, duration: 200 }} class="border-t border-subtle py-4">
-    <div class="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5">
-      <h3 class="min-w-0 text-sm font-semibold">
-        {name}
-        <span class="font-normal text-ink-3">· {have} of {books.length} in your library</span>
-      </h3>
-      {#if missing.length}
-        <button
-          class="btn-secondary btn-sm shrink-0"
-          disabled={busy || requestsLeft === 0}
-          aria-label="Request all {missing.length} missing books in {name}"
-          title={requestsLeft === 0 ? "You've used your requests" : undefined}
-          onclick={requestMissing}
-        >
-          {running ? 'Requesting…' : missing.length === 1 ? 'Request Missing' : 'Request All Missing'}
-        </button>
-      {/if}
-    </div>
-    {#if message}
-      <p class="mb-2 px-5 text-xs {messageBad ? 'text-bad' : 'text-ink-2'}" role={messageBad ? 'alert' : 'status'}>{message}</p>
-    {/if}
+    <h3 class="mb-2 px-5 text-sm font-semibold">
+      {name}
+      <span class="font-normal text-ink-3">· {have} of {books.length} in your library</span>
+    </h3>
     <!-- pt-1: a scrolling row clips what sticks out, like the current book's ring. -->
     <ul class="flex gap-3 overflow-x-auto px-5 pt-1 pb-1">
       {#each books as b (b.asin)}

@@ -128,6 +128,75 @@ func TestKeepSeedingLeavesTorrent(t *testing.T) {
 			if deletes.Load() != 1 {
 				t.Fatal("torrent not removed with Keep Seeding off")
 			}
+			// MyAnonamouse still has to seed, even with Keep Seeding off
+			// and no seed time set.
+			mam := torrent
+			mam.Indexer = "MyAnonamouse"
+			w.removeDownload(ctx, mam)
+			if deletes.Load() != 1 {
+				t.Fatal("MyAnonamouse torrent removed before its seed time")
+			}
+		})
+	}
+}
+
+// A finished MyAnonamouse download that Llibro cannot use still has to
+// seed. Throwing the book away must leave the torrent and its files.
+func TestDiscardKeepsMamTorrent(t *testing.T) {
+	ctx := context.Background()
+	for name, db := range storetest.DBs(t) {
+		t.Run(name, func(t *testing.T) {
+			var deletes, limits atomic.Int32
+			qbit := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/api/v2/torrents/delete":
+					deletes.Add(1)
+				case "/api/v2/torrents/setShareLimits":
+					limits.Add(1)
+				}
+			}))
+			defer qbit.Close()
+			clients := &download.Store{DB: db, Box: secret.New(make([]byte, 32))}
+			cl, err := clients.Save(ctx, download.Config{Kind: "qbittorrent", URL: qbit.URL, Enabled: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			rs := &requests.Store{DB: db, Books: &books.Store{DB: db}}
+			w := &Worker{Requests: rs, Clients: clients, Log: slog.New(slog.NewTextHandler(io.Discard, nil))}
+
+			add := func(title, indexer, hash string) (requests.Request, requests.Download) {
+				t.Helper()
+				req, err := rs.Create(ctx, audible.Product{ASIN: hash[:10], Title: title, Authors: []string{"Author"}, RuntimeMin: 60}, 0, true)
+				if err != nil {
+					t.Fatal(err)
+				}
+				now := time.Now().Unix()
+				if _, err := db.Exec(ctx, `INSERT INTO downloads (request_id, client_id, client_ref, title, indexer, protocol, status, progress, last_progress_at, content_path, created_at, updated_at)
+					VALUES (?, ?, ?, ?, ?, 'torrent', 'completed', 1, ?, '/downloads/book', ?, ?)`,
+					req.ID, cl.ID, hash, title, indexer, now, now, now); err != nil {
+					t.Fatal(err)
+				}
+				req, err = rs.Get(ctx, req.ID)
+				if err != nil || req.Download == nil {
+					t.Fatalf("download: %+v %v", req, err)
+				}
+				return req, *req.Download
+			}
+
+			req, d := add("Kept", "MyAnonamouse", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+			w.discard(ctx, req, d, "its audio is damaged")
+			if deletes.Load() != 0 {
+				t.Fatal("MyAnonamouse torrent removed after the download was thrown away")
+			}
+			if limits.Load() == 0 {
+				t.Fatal("MyAnonamouse torrent kept without lifting share limits")
+			}
+
+			req, d = add("Thrown", "Fake", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+			w.discard(ctx, req, d, "its audio is damaged")
+			if deletes.Load() != 1 {
+				t.Fatal("ordinary torrent not removed after the download was thrown away")
+			}
 		})
 	}
 }

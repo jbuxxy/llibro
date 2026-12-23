@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -38,6 +39,8 @@ type world struct {
 	torrents map[string]string         // hash → name
 	state    map[string]map[string]any // hash → qbit info
 	removed  []string
+	refuse   map[string]int // download name → HTTP status
+	fetched  []string
 	srv      *httptest.Server
 }
 
@@ -50,6 +53,14 @@ func newWorld(t *testing.T) *world {
 		json.NewEncoder(rw).Encode(w.releases)
 	})
 	mux.HandleFunc("/dl/{name}", func(rw http.ResponseWriter, r *http.Request) {
+		w.mu.Lock()
+		w.fetched = append(w.fetched, r.PathValue("name"))
+		code := w.refuse[r.PathValue("name")]
+		w.mu.Unlock()
+		if code != 0 {
+			http.Error(rw, "refused", code)
+			return
+		}
 		b, _ := torrentFor(r.PathValue("name"))
 		rw.Write(b)
 	})
@@ -186,6 +197,55 @@ func TestRequestLifecycle(t *testing.T) {
 				t.Fatalf("finished: %s %+v", r.Status, r.Download)
 			}
 		})
+	}
+}
+
+func TestVIPRefusalTriesAnotherSource(t *testing.T) {
+	ctx := context.Background()
+	w := newWorld(t)
+	s, wk := setup(t, storetest.DBs(t)["sqlite"], w)
+	vip := "Anthony Horowitz - The Twist of a Knife [VIP] m4b"
+	again := "Anthony Horowitz - The Twist of a Knife [VIP] copy m4b"
+	other := "The Twist of a Knife - Anthony Horowitz mp3"
+	w.refuse = map[string]int{
+		strings.ReplaceAll(vip, " ", "_"):   500,
+		strings.ReplaceAll(again, " ", "_"): 500,
+	}
+	from := func(name, indexer string, seeders int) map[string]any {
+		rel := w.release(name, seeders)
+		rel["indexer"] = indexer
+		return rel
+	}
+	w.releases = []map[string]any{
+		from(vip, "MyAnonamouse", 40),
+		from(again, "MyAnonamouse", 30),
+		from(other, "Knaben", 5),
+	}
+	r, _ := s.Create(ctx, twist, 0, true)
+	wk.pass(ctx)
+	r, _ = s.Get(ctx, r.ID)
+	if r.Status != Downloading || r.Download == nil || r.Download.Title != other || r.Download.Indexer != "Knaben" {
+		t.Fatalf("grab: %s %s %+v", r.Status, r.Detail, r.Download)
+	}
+	if slices.Contains(w.fetched, strings.ReplaceAll(again, " ", "_")) {
+		t.Fatalf("fetched another VIP torrent after the first was refused: %v", w.fetched)
+	}
+}
+
+func TestVIPRefusalKeepsWaiting(t *testing.T) {
+	ctx := context.Background()
+	w := newWorld(t)
+	s, wk := setup(t, storetest.DBs(t)["sqlite"], w)
+	vip := "Anthony Horowitz - The Twist of a Knife [VIP] m4b"
+	w.refuse = map[string]int{strings.ReplaceAll(vip, " ", "_"): 500}
+	rel := w.release(vip, 40)
+	rel["indexer"] = "MyAnonamouse"
+	w.releases = []map[string]any{rel}
+	r, _ := s.Create(ctx, twist, 0, true)
+	wk.pass(ctx)
+	r, _ = s.Get(ctx, r.ID)
+	if r.Status != Waiting || !strings.Contains(r.Detail, "VIP torrent was refused") || !strings.Contains(r.Detail, "Searching again") {
+		t.Fatalf("only VIP: %s %s", r.Status, r.Detail)
 	}
 }
 
@@ -468,5 +528,60 @@ func TestGrabFromBookPage(t *testing.T) {
 	}
 	if err := wk.GrabGUID(ctx, r2, "gone", "Gone From The Indexer"); err == nil {
 		t.Fatal("grabbed a release no search has")
+	}
+}
+
+// A finished MyAnonamouse download still has to seed after Llibro drops it.
+func TestDropDownloadKeepsCompletedMam(t *testing.T) {
+	ctx := context.Background()
+	for name, db := range storetest.DBs(t) {
+		t.Run(name, func(t *testing.T) {
+			w := newWorld(t)
+			s, wk := setup(t, db, w)
+			r, err := s.Create(ctx, twist, 0, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cl, err := wk.Clients.List(ctx)
+			if err != nil || len(cl) != 1 {
+				t.Fatalf("clients: %+v %v", cl, err)
+			}
+			now := time.Now().Unix()
+			hash := "cccccccccccccccccccccccccccccccccccccccc"
+			if _, err := db.Exec(ctx, `INSERT INTO downloads (request_id, client_id, client_ref, title, guid, info_hash, indexer, protocol, status, progress, last_progress_at, created_at, updated_at)
+				VALUES (?, ?, ?, 'mam book', 'guid-mam', ?, 'MyAnonamouse', 'torrent', 'completed', 1, ?, ?, ?)`,
+				r.ID, cl[0].ID, hash, hash, now, now, now); err != nil {
+				t.Fatal(err)
+			}
+			r, err = s.Get(ctx, r.ID)
+			if err != nil || r.Download == nil {
+				t.Fatalf("download: %+v %v", r, err)
+			}
+			wk.dropDownload(ctx, r, *r.Download, "replaced by a hand-picked release", false)
+			w.mu.Lock()
+			removed := append([]string{}, w.removed...)
+			w.mu.Unlock()
+			if len(removed) != 0 {
+				t.Fatalf("MyAnonamouse torrent removed: %v", removed)
+			}
+
+			r2, err := s.Create(ctx, audible.Product{ASIN: "B0OTHERBOOK", Title: "Other", Authors: []string{"Author"}, RuntimeMin: 60}, 0, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := db.Exec(ctx, `INSERT INTO downloads (request_id, client_id, client_ref, title, guid, info_hash, indexer, protocol, status, progress, last_progress_at, created_at, updated_at)
+				VALUES (?, ?, 'dddddddddddddddddddddddddddddddddddddddd', 'other', 'guid-other', 'dddddddddddddddddddddddddddddddddddddddd', 'Fake', 'torrent', 'downloading', 0.2, ?, ?, ?)`,
+				r2.ID, cl[0].ID, now, now, now); err != nil {
+				t.Fatal(err)
+			}
+			r2, _ = s.Get(ctx, r2.ID)
+			wk.dropDownload(ctx, r2, *r2.Download, "stalled", false)
+			w.mu.Lock()
+			removed = append([]string{}, w.removed...)
+			w.mu.Unlock()
+			if len(removed) != 1 {
+				t.Fatalf("ordinary torrent not removed: %v", removed)
+			}
+		})
 	}
 }

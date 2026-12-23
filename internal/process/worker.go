@@ -319,7 +319,9 @@ func (w *Worker) discard(ctx context.Context, r requests.Request, d requests.Dow
 	}
 	w.Requests.MarkDownload(ctx, d.ID, download.Failed, reason)
 	if d.Protocol != "manual" {
-		if err := w.Clients.Remove(ctx, d.ClientID, d.Ref, true); err != nil {
+		if w.keepMamSeed(ctx, d) {
+			w.Log.Info("keeping MyAnonamouse torrent seeding", "book", r.Title, "release", d.Title)
+		} else if err := w.Clients.Remove(ctx, d.ClientID, d.Ref, true); err != nil {
 			w.Log.Warn("couldn't remove the download from the client", "err", err)
 		}
 	}
@@ -347,13 +349,21 @@ func (w *Worker) removeDownload(ctx context.Context, d requests.Download) {
 		w.Requests.MarkDownload(ctx, d.ID, download.Imported, "")
 		return
 	}
+	seed := time.Duration(0)
 	if d.Protocol == "torrent" && w.SeedFor != nil {
-		if seed := w.SeedFor(); seed > 0 {
-			// Seed a while first; removeSeeded takes it out when time is up.
-			w.Requests.MarkDownload(ctx, d.ID, download.Imported, "")
-			w.Requests.SeedUntil(ctx, d.ID, time.Now().Add(seed))
-			return
-		}
+		seed = w.SeedFor()
+	}
+	// MyAnonamouse asks for 72 hours of seeding within 30 days. Two weeks
+	// leaves room for the client being off, and is the floor even when the
+	// seed-time setting is shorter.
+	if d.Protocol == "torrent" && mamIndexer(d.Indexer) && seed < 14*24*time.Hour {
+		seed = 14 * 24 * time.Hour
+	}
+	if seed > 0 {
+		// Seed a while first; removeSeeded takes it out when time is up.
+		w.Requests.MarkDownload(ctx, d.ID, download.Imported, "")
+		w.Requests.SeedUntil(ctx, d.ID, time.Now().Add(seed))
+		return
 	}
 	if err := w.Clients.Remove(ctx, d.ClientID, d.Ref, true); err != nil {
 		w.Log.Warn("couldn't remove the finished download from the client", "err", err)
@@ -446,6 +456,37 @@ func fetchCover(ctx context.Context, coverURL, dst string) (string, error) {
 		return "", err
 	}
 	return dst, f.Close()
+}
+
+func mamIndexer(name string) bool {
+	n := strings.ToLower(name)
+	return strings.Contains(n, "myanonamouse") || n == "mam"
+}
+
+// mamMustSeed is a MyAnonamouse torrent that finished downloading. The
+// site counts that snatch until it has been seeded, even if Llibro cannot
+// use the files.
+func mamMustSeed(protocol, indexer, status string, progress float64) bool {
+	return protocol == "torrent" && mamIndexer(indexer) && (status == download.Completed || progress >= 1)
+}
+
+// keepMamSeed leaves a finished MyAnonamouse torrent in the client and
+// lifts qBittorrent's share limits so it can keep seeding. Reports whether
+// the torrent was kept.
+func (w *Worker) keepMamSeed(ctx context.Context, d requests.Download) bool {
+	if !mamMustSeed(d.Protocol, d.Indexer, d.Status, d.Progress) {
+		return false
+	}
+	if c, _, err := w.Clients.Client(ctx, d.ClientID); err == nil {
+		if s, ok := c.(interface {
+			SeedWithoutLimit(context.Context, string) error
+		}); ok {
+			if err := s.SeedWithoutLimit(ctx, d.Ref); err != nil {
+				w.Log.Warn("couldn't lift the seed limit", "err", err)
+			}
+		}
+	}
+	return true
 }
 
 func hoursMin(sec int) string {

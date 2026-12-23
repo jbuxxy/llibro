@@ -3,6 +3,7 @@ package audible
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -70,6 +71,71 @@ func TestProduct(t *testing.T) {
 	}
 	if _, err := c.Product(context.Background(), "B000000000"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("unknown ASIN: %v", err)
+	}
+}
+
+func TestHomeDownUsesSisterStore(t *testing.T) {
+	wakers := `{"asin":"B09GTH5TLN","title":"Wakers","authors":[{"name":"Orson Scott Card"}],"narrators":[{"name":"Stefan Rudnicki"}],"content_type":"Product","content_delivery_type":"SinglePartBook","language":"english","runtime_length_min":682}`
+	uk := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("keywords") != "" {
+			fmt.Fprintf(w, `{"products":[%s]}`, wakers)
+			return
+		}
+		if strings.Contains(r.URL.Path, "B09GTH5TLN") {
+			fmt.Fprintf(w, `{"product":%s}`, wakers)
+			return
+		}
+		w.Write([]byte(`{"product":{"asin":"missing"}}`))
+	}))
+	t.Cleanup(uk.Close)
+	home := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "down", http.StatusServiceUnavailable)
+	}))
+	t.Cleanup(home.Close)
+	c, err := New("us")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.WithBaseURL(home.URL).WithRegionBase("uk", uk.URL)
+
+	p, err := c.Product(context.Background(), "B09GTH5TLN")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Title != "Wakers" || p.Authors[0] != "Orson Scott Card" || p.RuntimeMin != 682 {
+		t.Fatalf("sister product: %+v", p)
+	}
+	// A store-specific ASIN isn't on the sister. The title still finds it.
+	if _, err := c.Product(context.Background(), "B0ONLYINUS"); !errors.Is(err, ErrUnavailable) {
+		t.Fatalf("region-specific ASIN: %v", err)
+	}
+	m, err := c.Match(context.Background(), "Wakers", []string{"Orson Scott Card"}, []string{"Stefan Rudnicki"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.ASIN != "B09GTH5TLN" || m.Narrators[0] != "Stefan Rudnicki" {
+		t.Fatalf("match: %+v", m)
+	}
+}
+
+func TestHomeNotFoundDoesNotAskSisters(t *testing.T) {
+	ukHits := 0
+	uk := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ukHits++
+		w.Write([]byte(`{"product":{"asin":"B000000000","title":"Wrong Book","content_type":"Product","language":"english"}}`))
+	}))
+	t.Cleanup(uk.Close)
+	home := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"product":{"asin":"B000000000"}}`))
+	}))
+	t.Cleanup(home.Close)
+	c, _ := New("us")
+	c.WithBaseURL(home.URL).WithRegionBase("uk", uk.URL)
+	if _, err := c.Product(context.Background(), "B000000000"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("unknown ASIN: %v", err)
+	}
+	if ukHits != 0 {
+		t.Fatalf("sister was asked %d times for a book the home store doesn't have", ukHits)
 	}
 }
 

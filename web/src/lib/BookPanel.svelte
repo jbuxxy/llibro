@@ -1,11 +1,11 @@
 <!-- A book's details; admins can search indexers and see every release's score
      or the reason it was rejected. -->
 <script lang="ts">
-  import SeriesStrip from './SeriesStrip.svelte'
+  import SeriesStrip, { type SeriesState } from './SeriesStrip.svelte'
   import { ask } from './ask.svelte'
   import { untrack } from 'svelte'
   import { api, runtime, type BookRequest, type Quota, type Releases, type SearchResult } from './api'
-  import { isActive, progress, requestLabel, requestTone } from './status'
+  import { downloadStatus, isActive, progress, requestTone } from './status'
   import Cover from './Cover.svelte'
   import Sheet from './Sheet.svelte'
   import { landing, pop, reduced, rise } from './motion'
@@ -85,8 +85,16 @@
   })
   const left = $derived(quota && quota.limit > 0 ? Math.max(0, quota.limit - quota.used) : null)
   let requesting = $state(false)
-  // Request All Missing is running in the series strip: don't also request this book.
+  // Request All Missing lives with the other actions. While it runs, don't also request this book.
   let seriesBusy = $state(false)
+  let seriesState = $state<SeriesState>({ action: null, message: '', messageBad: false })
+  function setSeriesState(state: SeriesState) {
+    seriesState = state
+  }
+  // Request already covers the only missing book. A second button would do the same thing.
+  const seriesButton = $derived(seriesState.action && !(status === 'none' && seriesState.action.count === 1) ? seriesState.action : null)
+  // Amber when it's the action left to take. Outlined when Request is already the primary.
+  const seriesPrimary = $derived(status !== 'none' && status !== 'other-version')
   function requestedSeries(done: SearchResult[]) {
     const mine = done.find((b) => b.asin.toUpperCase() === book.asin.toUpperCase())
     if (mine && status === 'none') {
@@ -115,7 +123,7 @@
     requesting = true
     requestMsg = ''
     try {
-      const r = await api.createRequest(book.asin, { version: asVersion, note: note.trim() || undefined })
+      const r = await api.createRequest(book.asin, { version: asVersion, note: note.trim() || undefined, bookTitle: book.title, authors: book.authors, narrators: book.narrators })
       requestId = r.id
       status = 'requested'
       celebrate('Requested')
@@ -153,7 +161,7 @@
     error = ''
     grabFailed = null
     try {
-      requestId = (await api.createRequest(book.asin, { guid, unblock, title, replace: as === 'replace', version: as === 'version' })).id
+      requestId = (await api.createRequest(book.asin, { guid, unblock, title, replace: as === 'replace', version: as === 'version', bookTitle: book.title, authors: book.authors, narrators: book.narrators })).id
       status = 'downloading'
       celebrate('Downloading')
       releases = null
@@ -172,7 +180,7 @@
     requesting = true
     requestMsg = ''
     try {
-      requestId = (await api.createRequest(book.asin, asVersion ? { version: true } : { replace: true })).id
+      requestId = (await api.createRequest(book.asin, { ...(asVersion ? { version: true } : { replace: true }), bookTitle: book.title, authors: book.authors, narrators: book.narrators })).id
       status = 'requested'
       celebrate('Requested')
       requestMsg = asVersion ? `Searching for this version${narr}. It'll sit beside the one you have.` : 'Searching for a replacement.'
@@ -219,7 +227,7 @@
       // A book you have: only this edition's narrator is worth adding.
       releases = requestId
         ? await api.requestReleases(requestId, controller.signal)
-        : await api.releases(book.asin, controller.signal, status === 'available' || status === 'other-version')
+        : await api.releases(book.asin, controller.signal, status === 'available' || status === 'other-version', { title: book.title, authors: book.authors, narrators: book.narrators })
     } catch (e) {
       if ((e as Error).name !== 'AbortError') error = (e as Error).message
     } finally {
@@ -270,7 +278,8 @@
           {:else if status === 'other-version'}
             <span class="pill bg-elevated text-ink-2">Other Version in Library</span>
           {:else if req && !['available', 'cancelled', 'denied'].includes(req.status)}
-            <span class="pill {requestTone[req.status]}">{req.status === 'pending' ? 'Requested' : requestLabel[req.status]}{pct !== null ? ` ${pct}%` : ''}</span>
+            {@const st = downloadStatus(req.status, req.detail ?? '', pct)}
+            <span class="pill {req.status === 'pending' ? requestTone.pending : st.tone}">{req.status === 'pending' ? 'Requested' : st.text}</span>
           {:else if status === 'downloading'}
             <span class="pill bg-amber-soft text-amber-brand">Downloading</span>
           {:else if status === 'requested'}
@@ -304,6 +313,7 @@
         onPick={onOpen}
         onBusy={(v) => (seriesBusy = v)}
         onRequested={requestedSeries}
+        onActions={setSeriesState}
       />
     {/if}
 
@@ -345,6 +355,17 @@
         {:else if status === 'available' && admin}
           <button class="btn-secondary flex-1 sm:flex-none" onclick={() => replaceCopy(false)} disabled={requesting}>Replace My Copy</button>
         {/if}
+        {#if seriesButton}
+          <button
+            class="{seriesPrimary ? 'btn-primary' : 'btn-secondary'} flex-1 sm:flex-none"
+            disabled={seriesButton.disabled || requesting}
+            title={seriesButton.hint}
+            aria-label={seriesButton.ariaLabel}
+            onclick={() => seriesButton?.run()}
+          >
+            {seriesButton.label}
+          </button>
+        {/if}
         {#if admin && status !== 'downloading'}
           <button class="btn-secondary flex-1 sm:flex-none" onclick={search} disabled={searching}>{releases ? 'Search Again' : 'Interactive Search'}</button>
         {/if}
@@ -352,6 +373,7 @@
           <button class="btn-secondary danger flex-1 sm:ml-auto sm:flex-none" disabled={requesting} onclick={cancel}>Cancel</button>
         {/if}
       </div>
+      {#if seriesState.message}<p in:rise={{ y: 4, duration: 200 }} class="mt-3 rounded-lg px-3 py-2 text-sm {seriesState.messageBad ? 'bg-bad/10 text-bad' : 'bg-elevated text-ink-2'}" role={seriesState.messageBad ? 'alert' : 'status'}>{seriesState.message}</p>{/if}
       {#if !admin && (status === 'none' || status === 'other-version')}
         {#if noting}
           <label class="field mt-3">
